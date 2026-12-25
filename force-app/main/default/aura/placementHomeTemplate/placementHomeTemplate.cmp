@@ -1,0 +1,4 @@
+<aura:component implements="lightning:homeTemplate" description="One full-width region for the Placement Portal home page.">
+    <aura:attribute name="main" type="Aura.Component[]" />
+    <div class="portal-home">{!v.main}</div>
+</aura:component>

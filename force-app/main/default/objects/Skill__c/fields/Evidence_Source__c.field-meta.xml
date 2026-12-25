@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Evidence_Source__c</fullName>
+    <label>Evidence Source</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Self Reported</fullName>
+                <default>false</default>
+                <label>Self Reported</label>
+            </value>
+            <value>
+                <fullName>Internal Assessment</fullName>
+                <default>false</default>
+                <label>Internal Assessment</label>
+            </value>
+            <value>
+                <fullName>GitHub</fullName>
+                <default>false</default>
+                <label>GitHub</label>
+            </value>
+            <value>
+                <fullName>HackerRank</fullName>
+                <default>false</default>
+                <label>HackerRank</label>
+            </value>
+            <value>
+                <fullName>Codeforces</fullName>
+                <default>false</default>
+                <label>Codeforces</label>
+            </value>
+            <value>
+                <fullName>LeetCode</fullName>
+                <default>false</default>
+                <label>LeetCode</label>
+            </value>
+            <value>
+                <fullName>CodeChef</fullName>
+                <default>false</default>
+                <label>CodeChef</label>
+            </value>
+            <value>
+                <fullName>GeeksforGeeks</fullName>
+                <default>false</default>
+                <label>GeeksforGeeks</label>
+            </value>
+            <value>
+                <fullName>AtCoder</fullName>
+                <default>false</default>
+                <label>AtCoder</label>
+            </value>
+            <value>
+                <fullName>Certification</fullName>
+                <default>false</default>
+                <label>Certification</label>
+            </value>
+            <value>
+                <fullName>Coordinator Verified</fullName>
+                <default>false</default>
+                <label>Coordinator Verified</label>
+            </value>
+            <value>
+                <fullName>Resume (AI)</fullName>
+                <default>false</default>
+                <label>Resume (AI)</label>
+            </value>
+            <value>
+                <fullName>Mentor Verified</fullName>
+                <default>false</default>
+                <label>Mentor Verified</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

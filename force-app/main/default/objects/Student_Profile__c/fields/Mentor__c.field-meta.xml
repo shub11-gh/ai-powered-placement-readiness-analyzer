@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mentor__c</fullName>
+    <description>Faculty mentor who verifies this student's evidence and reviews AI plans. Gets edit access to the profile automatically.</description>
+    <label>Mentor</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Mentored_Students</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

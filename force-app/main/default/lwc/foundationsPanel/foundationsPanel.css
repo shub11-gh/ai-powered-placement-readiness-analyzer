@@ -1,0 +1,33 @@
+@import 'c/portalTheme';
+
+.areas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.area {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 34px 104px 96px; align-items: center; gap: 14px;
+    padding: 12px 14px; border: 1px solid var(--pr-line); border-radius: 14px;
+}
+.area.next { border-color: var(--pr-brand); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.06); }
+.name { font-size: 14px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px; }
+.topics { font-size: 12px; color: var(--pr-muted); margin: 2px 0 0; }
+.meter { position: relative; height: 10px; border-radius: 999px; background: var(--pr-soft); }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fdba74; }
+.fill.ok { background: var(--pr-teal); }
+.mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--pr-ink); border-radius: 2px; }
+.score { font-weight: 600; font-size: 14px; text-align: right; }
+.act { display: flex; justify-content: flex-end; }
+.foot { margin: 12px 0 0; }
+.spin { position: relative; min-height: 120px; }
+
+@media (max-width: 64rem) {
+    /* Name on top; bar and score below; status and Retake on the last line. */
+    .area {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "name name" "meter score" "status act";
+        row-gap: 10px;
+    }
+    .area > :nth-child(1) { grid-area: name; }
+    .area > :nth-child(2) { grid-area: meter; }
+    .area > :nth-child(3) { grid-area: score; }
+    .area > :nth-child(4) { grid-area: status; justify-self: start; }
+    .area > :nth-child(5) { grid-area: act; }
+}
+

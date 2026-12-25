@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dimension__c</fullName>
+    <description>Which readiness dimension this resource improves.</description>
+    <label>Readiness Area</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>coding</fullName>
+                <default>false</default>
+                <label>Coding &amp; Problem Solving</label>
+            </value>
+            <value>
+                <fullName>sql</fullName>
+                <default>false</default>
+                <label>DBMS / SQL</label>
+            </value>
+            <value>
+                <fullName>aptitude</fullName>
+                <default>false</default>
+                <label>Aptitude</label>
+            </value>
+            <value>
+                <fullName>corecs</fullName>
+                <default>false</default>
+                <label>Core CS Fundamentals</label>
+            </value>
+            <value>
+                <fullName>communication</fullName>
+                <default>false</default>
+                <label>Communication</label>
+            </value>
+            <value>
+                <fullName>profile</fullName>
+                <default>false</default>
+                <label>Profile Strength</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

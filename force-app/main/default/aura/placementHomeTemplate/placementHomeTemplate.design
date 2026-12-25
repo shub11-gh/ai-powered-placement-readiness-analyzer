@@ -1,0 +1,5 @@
+<design:component label="Placement Portal: one full-width region">
+    <flexipage:template>
+        <flexipage:region name="main" defaultWidth="Large" />
+    </flexipage:template>
+</design:component>

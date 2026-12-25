@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Setup_Status__c</fullName>
+    <description>First-login setup: Not Started (or empty), In Progress or Completed. The coordinator can reset it from the portal.</description>
+    <label>Setup Status</label>
+    <length>20</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

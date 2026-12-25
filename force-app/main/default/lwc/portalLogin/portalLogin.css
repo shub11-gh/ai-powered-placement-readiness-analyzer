@@ -1,0 +1,131 @@
+@import 'c/portalTheme';
+
+:host { display: block; }
+
+/* Fills the whole window above the site's own layout; scrolls only if the window is too short. */
+.page {
+    position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+    display: flex; padding: 32px; box-sizing: border-box;
+    font-family: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--pr-text);
+    /* Warm cream behind the career ladder. */
+    background: linear-gradient(180deg, #fffaf3 0%, #fbeedd 100%);
+}
+.ladder {
+    position: fixed; inset: 0; display: flex; align-items: flex-end; gap: 12px; padding: 0 6px;
+    box-sizing: border-box; pointer-events: none;
+}
+.ladder > span { flex: 1; position: relative; border-radius: 10px 10px 0 0; }
+.ladder .cap {
+    position: absolute; left: 50%; bottom: calc(100% + 8px); width: 30px; height: 30px; transform: translateX(-50%);
+    fill: none; stroke: #92400e; stroke-opacity: 0.6; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.ladder .flag { position: absolute; left: 50%; bottom: 100%; width: 28px; height: 42px; }
+.ladder .flag line { stroke: #92400e; stroke-opacity: 0.6; stroke-width: 3; }
+.ladder .flag path { fill: #16a34a; fill-opacity: 0.85; }
+.box {
+    position: relative; z-index: 1; margin: auto; width: 100%; max-width: 960px; display: grid; grid-template-columns: 1.05fr 1fr; background: var(--pr-card);
+    border-radius: 28px; box-shadow: var(--pr-shadow); overflow: hidden; animation: pr-rise 0.5s var(--pr-ease) both;
+}
+
+/* Brand panel */
+.brand-side {
+    position: relative; overflow: hidden; color: #fff; padding: 44px 40px; display: flex; flex-direction: column;
+    background: linear-gradient(155deg, #d97706 0%, #78350f 100%);
+}
+/* Soft see-through circles behind the text. */
+.circles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.brand-side > :not(.circles) { position: relative; }
+/* One type scale for every screen: the name is always about 1.6x the headline, and both grow smoothly with the window. */
+.brand-name { font-size: clamp(28px, 1.6vw + 16px, 34px); font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; margin: 0; }
+/* Briefcase icon: centred across the panel and midway between the name and the headline. */
+.grad { display: block; width: 96px; height: 89px; margin: auto; flex-shrink: 0; }
+.big { font-size: clamp(17px, 0.6vw + 13px, 21px); font-weight: 600; letter-spacing: -0.3px; line-height: 1.3; margin: 0 0 14px; color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.chip { border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; }
+.chip.lime { background: var(--pr-lime); color: var(--pr-lime-ink); }
+.chip.sky { background: var(--pr-sky); color: var(--pr-sky-ink); }
+/* On the amber panel an orange chip would disappear, so it is white. */
+.chip.orange { background: #fff; color: #7c2d12; }
+.chip.pink { background: #f9a8d4; color: #831843; }
+
+/* Form */
+.form-side { padding: 52px 44px; display: flex; flex-direction: column; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.4px; margin: 0 0 28px; color: var(--pr-ink); }
+.sub { font-size: 14px; color: var(--pr-muted); margin: -16px 0 26px; line-height: 1.55; }
+label { display: block; font-size: 12.5px; font-weight: 600; color: var(--pr-text-2); margin: 0 0 6px; }
+.in {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--pr-line-strong); border-radius: 12px; padding: 12px 14px; min-height: 46px;
+    font-size: 14px; font-family: inherit; background: var(--pr-field); color: var(--pr-text); margin-bottom: 16px;
+}
+.in:focus { outline: none; border-color: var(--pr-ink); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); background: var(--pr-card); }
+/* Each box has its icon on the left. */
+.field { position: relative; }
+.field .in { padding-left: 42px; }
+.f-icon {
+    position: absolute; left: 14px; top: 15px; pointer-events: none;
+    --slds-c-icon-color-foreground-default: #8a8d93;
+}
+.field:focus-within .f-icon { --slds-c-icon-color-foreground-default: var(--pr-brand); }
+/* Eye icon that shows or hides the password. */
+.toggle {
+    position: absolute; right: 6px; top: 6px; width: 36px; height: 34px; border: none; background: transparent; padding: 0;
+    border-radius: 8px; cursor: pointer; color: var(--pr-muted); display: inline-flex; align-items: center; justify-content: center;
+}
+.toggle svg { width: 19px; height: 19px; }
+.toggle:hover { color: var(--pr-ink); background: var(--pr-soft); }
+.toggle:focus-visible { outline: 2px solid var(--pr-brand); outline-offset: 1px; }
+.pass .in { padding-right: 48px; }
+.caps { margin: -8px 0 12px; font-size: 12.5px; font-weight: 600; color: #b45309; }
+:host(.pr-dark) .caps { color: #fbbf24; }
+.row { display: flex; justify-content: flex-end; margin: -4px 0 22px; }
+.help { margin: auto 0 0; padding-top: 26px; font-size: 12.5px; color: var(--pr-muted); line-height: 1.55; text-align: center; }
+.back { text-align: center; margin-top: 18px; }
+.back a, .row a { font-size: 13px; font-weight: 600; color: var(--pr-ink); text-decoration: underline; }
+.error {
+    background: var(--pr-tint-red); color: var(--pr-tint-red-ink); border: 1px solid rgba(225, 29, 72, 0.25); border-radius: 12px; padding: 10px 12px;
+    font-size: 13px; line-height: 1.45; margin: 0 0 14px;
+}
+.btn {
+    width: 100%; border: none; border-radius: 999px; padding: 14px; background: var(--pr-brand); color: #fff;
+    font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.btn:hover:not([disabled]) { transform: translateY(-1px); }
+.btn[disabled] { opacity: 0.7; cursor: progress; }
+
+@media (max-width: 52rem) {
+    .box { grid-template-columns: 1fr; }
+    .brand-side { padding: 28px 26px; }
+    .big { margin: 0 0 10px; }
+    .grad { width: 84px; height: 78px; margin: 22px auto; }
+    .form-side { padding: 30px 26px; }
+}
+@media (max-width: 40rem) {
+    /* Phones: no background; the sign-in card fills the whole screen. */
+    .page { padding: 0; background: var(--pr-card); }
+    .ladder { display: none; }
+    .box { margin: 0; max-width: none; min-height: 100%; border-radius: 0; box-shadow: none; animation: none;
+        display: flex; flex-direction: column; }
+    /* Taller amber area with roomier spacing; the form sits lower on the screen. */
+    .brand-side { flex: none; height: 40vh; min-height: 310px; justify-content: flex-end; }
+    .form-side { flex: 1; justify-content: center; }
+    .help { margin-top: 22px; padding-top: 0; }
+    .brand-side { padding: 44px 24px 30px; }
+    /* Phones: name at the top of the amber area; headline and pills lower down, well spaced. */
+    .grad { width: 76px; height: 70px; margin: auto; }
+    .big { margin: 0; }
+    .chips { margin-top: 22px; gap: 8px; }
+    .chip { padding: 7px 12px; font-size: 12px; }
+    .form-side { padding: 30px 24px 28px; }
+    h1 { font-size: 22px; margin-bottom: 22px; }
+    .in { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .box { animation: none; } }
+
+/* Dark mode: charcoal page with the ladder glowing faintly in amber; the amber panel stays the same. */
+:host(.pr-dark) .page { background: linear-gradient(180deg, #141417 0%, #1d1d22 100%); }
+:host(.pr-dark) .ladder > span { filter: saturate(1.2) brightness(1.15); }
+:host(.pr-dark) .ladder .cap { stroke: #fbbf24; stroke-opacity: 0.7; }
+:host(.pr-dark) .ladder .flag line { stroke: #fbbf24; stroke-opacity: 0.7; }
+:host(.pr-dark) .box { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 60px rgba(0, 0, 0, 0.45); }
+:host(.pr-dark) .f-icon { --slds-c-icon-color-foreground-default: #a1a1aa; }
+@media (max-width: 40rem) { :host(.pr-dark) .page { background: var(--pr-card); } }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assessment_Percentage__c</fullName>
+    <description>Percentage of marks obtained by the student in the assessment.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    OR(
+        ISBLANK(Marks_Obtained__c),
+        ISBLANK(Assessment__c),
+        Assessment__r.Maximum_Marks__c &lt;= 0
+    ),
+    0,
+    (Marks_Obtained__c / Assessment__r.Maximum_Marks__c) * 100
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Automatically calculates the student&apos;s assessment percentage.</inlineHelpText>
+    <label>Assessment Percentage</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

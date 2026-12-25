@@ -1,0 +1,77 @@
+<template>
+    <div class="plan">
+        <template lwc:if={showRec}>
+            <section class="part">
+                <template lwc:if={showHeadings}>
+                    <h3 class="part-title">What to work on</h3>
+                </template>
+                <template lwc:if={recParsed}>
+                    <div class="recs">
+                        <template for:each={recItems} for:item="r">
+                            <div key={r.key} class="rec">
+                                <div class="rec-head">
+                                    <p class="rec-skill">{r.skill}</p>
+                                    <template lwc:if={r.priority}>
+                                        <span class={r.pillClass}>{r.priority}</span>
+                                    </template>
+                                </div>
+                                <template lwc:if={r.action}>
+                                    <p class="rec-action">{r.action}</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="plain">{recPlain}</p>
+                </template>
+            </section>
+        </template>
+
+        <template lwc:if={showRoad}>
+            <section class="part">
+                <template lwc:if={showHeadings}>
+                    <h3 class="part-title">{roadTitle}</h3>
+                </template>
+                <template lwc:if={roadParsed}>
+                    <ol class="timeline">
+                        <template for:each={weeks} for:item="w">
+                            <li key={w.key} class="week">
+                                <span class={w.dotClass}>{w.num}</span>
+                                <div class="week-body">
+                                    <p class="week-label">{w.label}</p>
+                                    <p class="week-goal">{w.goal}</p>
+                                    <template lwc:if={w.hasTopics}>
+                                        <div class="topics">
+                                            <template for:each={w.topics} for:item="t">
+                                                <span key={t.key} class="topic">{t.label}</span>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={w.hasNotes}>
+                                        <ul class="notes">
+                                            <template for:each={w.notes} for:item="n">
+                                                <li key={n.key}>{n.text}</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <dl class="details">
+                                        <template lwc:if={w.practice}>
+                                            <div class="detail"><dt>Practice</dt><dd>{w.practice}</dd></div>
+                                        </template>
+                                        <template lwc:if={w.outcome}>
+                                            <div class="detail"><dt>Outcome</dt><dd>{w.outcome}</dd></div>
+                                        </template>
+                                    </dl>
+                                </div>
+                            </li>
+                        </template>
+                    </ol>
+                </template>
+                <template lwc:else>
+                    <p class="plain">{roadPlain}</p>
+                </template>
+            </section>
+        </template>
+    </div>
+</template>

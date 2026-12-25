@@ -1,0 +1,74 @@
+<template>
+    <div class="pr-page">
+        <section class="pr-card intro">
+            <div class="intro-icon"><lightning-icon icon-name="utility:edit_form" size="small"></lightning-icon></div>
+            <div>
+                <h2 class="pr-card-title">Tests</h2>
+                <p class="pr-card-desc">Each test is marked as soon as you submit it, and your readiness score updates straight away.</p>
+            </div>
+        </section>
+
+        <template lwc:if={errorMessage}>
+            <div class="pr-error">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={showListSkeleton}>
+            <section class="pr-card pick" aria-busy="true" aria-label="Loading tests">
+                <span class="pr-skel w30"></span>
+                <div class="pick-row"><span class="pr-skel skel-field"></span><span class="pr-skel skel-btn"></span></div>
+            </section>
+        </template>
+        <template lwc:elseif={showAssessmentSelection}>
+            <section class="pr-card pick">
+                <p class="pr-field-label">Test</p>
+                <div class="pick-row">
+                    <lightning-combobox label="Test" variant="label-hidden" placeholder="Choose a test" options={assessmentOptions}
+                        value={selectedAssessmentId} onchange={handleAssessmentChange} class="picker"></lightning-combobox>
+                    <button class="pr-btn" onclick={startAssessment} disabled={disableStart}>{startLabel}</button>
+                </div>
+            </section>
+        </template>
+
+        <template lwc:if={isStarting}>
+            <section class="pr-card" aria-busy="true" aria-label="Loading questions">
+                <span class="pr-skel w40"></span><span class="pr-skel w30"></span>
+                <span class="pr-skel skel-q"></span><span class="pr-skel skel-q"></span><span class="pr-skel skel-q"></span>
+            </section>
+        </template>
+        <template lwc:if={showQuestions}>
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">{selectedAssessmentName}</h2>
+                        <p class="pr-card-desc">{questionCount} questions</p>
+                    </div>
+                </div>
+
+                <template for:each={questions} for:item="q">
+                    <div key={q.questionId} class="question">
+                        <div class="q-head">
+                            <p class="q-text">{q.questionOrder}. {q.questionText}</p>
+                            <span class="pr-pill teal">{q.marks} marks</span>
+                        </div>
+                        <lightning-radio-group name={q.questionId} label="Your answer" variant="label-hidden"
+                            options={q.options} value={q.selectedAnswer} type="radio"
+                            data-question-id={q.questionId} onchange={handleAnswerChange}
+                            disabled={submissionComplete}></lightning-radio-group>
+                    </div>
+                </template>
+
+                <template lwc:if={submissionComplete}>
+                    <div class="result">
+                        <p class="result-title">Test submitted</p>
+                        <p>{resultMessage}</p>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <div class="actions">
+                        <button class="pr-btn" onclick={submitAssessment} disabled={disableSubmit}>{submitLabel}</button>
+                    </div>
+                </template>
+            </section>
+        </template>
+    </div>
+</template>

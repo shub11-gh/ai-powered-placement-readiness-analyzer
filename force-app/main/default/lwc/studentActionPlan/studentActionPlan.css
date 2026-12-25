@@ -1,0 +1,25 @@
+@import 'c/portalTheme';
+
+:host { height: 100%; }
+.plan { height: 100%; display: flex; flex-direction: column; }
+.spin { position: relative; height: 40px; }
+.week { margin-bottom: 4px; }
+.week-label { font-size: 13px; font-weight: 600; margin: 10px 0 2px; color: var(--pr-muted); }
+.task { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px dashed var(--pr-line); animation: pr-rise 0.3s ease-out both; }
+.task.done a { text-decoration: line-through; color: var(--pr-faint); }
+.check { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--pr-brand); cursor: pointer; }
+.body { flex: 1; min-width: 0; }
+.body a { font-size: 14.5px; font-weight: 500; color: var(--pr-text); }
+.body a:hover { color: var(--pr-teal-ink); }
+.meta { color: var(--pr-faint); font-size: 12.5px; margin: 3px 0 0; }
+.reason { color: var(--pr-muted); font-size: 13px; margin: 6px 0 0; }
+.side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.progress { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; font-size: 12.5px; color: var(--pr-muted); }
+.block { margin-top: 14px; }
+.hint { margin-top: 14px; }
+
+.head-main { display: flex; align-items: center; gap: 16px; }
+.intro-icon {
+    width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: #f9a8d4; --slds-c-icon-color-foreground-default: #831843;
+}

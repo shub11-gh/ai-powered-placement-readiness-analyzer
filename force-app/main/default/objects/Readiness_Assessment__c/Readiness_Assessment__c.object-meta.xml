@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Immutable snapshot of a readiness calculation: score, band, six dimension scores, the scoring version and an explanation. Gives the score trend and makes every score reproducible.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>false</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Readiness Assessment</label>
+    <nameField>
+        <displayFormat>RA-{00000}</displayFormat>
+        <label>Assessment Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Readiness Assessments</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

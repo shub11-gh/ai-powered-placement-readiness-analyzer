@@ -1,0 +1,39 @@
+<template>
+    <article class="pr-card">
+        <div class="pr-card-head">
+            <div>
+                <h2 class="pr-card-title">{title}</h2>
+                <p class="pr-card-desc">{description}</p>
+            </div>
+            <template lwc:if={data}><span class={summaryClass}>{summary}</span></template>
+        </div>
+        <template lwc:if={error}><p class="pr-error">{error}</p></template>
+        <template lwc:if={data}>
+            <ul class="areas">
+                <template for:each={rows} for:item="a">
+                    <li key={a.code} class={a.rowClass}>
+                        <div class="who">
+                            <p class="name">{a.label}
+                                <template lwc:if={a.showNext}><span class="pr-pill dark">Next</span></template>
+                            </p>
+                            <p class="topics">{a.topics}</p>
+                        </div>
+                        <div class="meter" aria-hidden="true">
+                            <span class={a.fillClass} style={a.fillStyle}></span>
+                            <span class="mark" style={a.markStyle}></span>
+                        </div>
+                        <span class="score">{a.scoreLabel}</span>
+                        <span class={a.statusClass}>{a.status}</span>
+                        <span class="act">
+                            <template lwc:if={a.canTest}>
+                                <button class={a.buttonClass} data-id={a.assessmentId} onclick={handleTest}>{a.buttonLabel}</button>
+                            </template>
+                        </span>
+                    </li>
+                </template>
+            </ul>
+            <template lwc:if={footNote}><p class="pr-muted pr-small foot">{footNote}</p></template>
+        </template>
+        <template lwc:if={isLoading}><div aria-busy="true" aria-label="Loading"><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div></template>
+    </article>
+</template>

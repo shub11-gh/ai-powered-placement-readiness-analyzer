@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>Student_Profile_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Student_Profile__c</pageOrSobjectType>
+    </actionOverrides>
+    <brand>
+        <headerColor>#0070D2</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Back office for the placement team: students, assessments, skills, AI analyses and learning resources. Students and mentors use Placement Portal.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Placement Admin</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>Coordinator_Dashboard</tabs>
+    <tabs>Mentor_Dashboard</tabs>
+    <tabs>Student_Profile__c</tabs>
+    <tabs>Student_Dashboard</tabs>
+    <tabs>Student_Achievement__c</tabs>
+    <tabs>Skill__c</tabs>
+    <tabs>Assessment__c</tabs>
+    <tabs>Assessment_Question__c</tabs>
+    <tabs>Assessment_Result__c</tabs>
+    <tabs>Student_Assessment</tabs>
+    <tabs>Job_Role__c</tabs>
+    <tabs>Role_Skill_Requirement__c</tabs>
+    <tabs>AI_Analysis__c</tabs>
+    <tabs>Readiness_Assessment__c</tabs>
+    <tabs>Action_Item__c</tabs>
+    <tabs>Learning_Resource__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>Placement_Readiness_Analyzer_UtilityBar</utilityBar>
+</CustomApplication>

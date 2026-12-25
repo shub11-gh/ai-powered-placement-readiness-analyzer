@@ -1,0 +1,120 @@
+<template>
+    <div class="pr-page">
+        <section class="pr-card intro">
+            <div class="intro-icon"><lightning-icon icon-name="utility:trending" size="small"></lightning-icon></div>
+            <div class="intro-text">
+                <h2 class="pr-card-title">Career plan</h2>
+                <p class="pr-card-desc">Compare your skills with your target role and get a personal plan written by AI. Your mentor reviews it.</p>
+            </div>
+            <button class="pr-btn" onclick={handleAnalyze} disabled={buttonDisabled}>
+                <lightning-icon icon-name="utility:sparkles" size="xx-small"></lightning-icon>{buttonLabel}
+            </button>
+        </section>
+
+        <template lwc:if={errorMessage}>
+            <div class="pr-error">{errorMessage}</div>
+        </template>
+        <template lwc:if={comparisonError}>
+            <div class="pr-info">{comparisonError}</div>
+        </template>
+        <template lwc:if={isLoading}>
+            <div class="pr-grid-4" aria-busy="true" aria-label="Loading"><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div></div>
+            <div class="pr-card"><span class="pr-skel w30"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div>
+        </template>
+
+        <template lwc:if={hasAnalysis}>
+            <section class="pr-grid-4">
+                <article class="pr-card lift fill-violet">
+                    <p class="pr-label">Readiness for {analysis.jobRoleName}</p>
+                    <div class="pr-stack"><p class="pr-big">{readinessScore}%</p><span class="pr-pill">{readinessBandLabel}</span></div>
+                    <p class="pr-note-line">{totalRequirements} skills needed for the role</p>
+                </article>
+                <article class="pr-card lift fill-amber">
+                    <p class="pr-label">Skills you have</p>
+                    <div class="pr-stack"><p class="pr-big">{matchedCount}</p><span class="pr-pill">Matched</span></div>
+                    <p class="pr-note-line">Out of {totalRequirements} the role needs</p>
+                </article>
+                <article class="pr-card lift fill-rose">
+                    <p class="pr-label">Required skills missing</p>
+                    <div class="pr-stack"><p class="pr-big">{mandatoryMissingCount}</p><span class="pr-pill">Must have</span></div>
+                    <p class="pr-note-line">{optionalMissingCount} optional skills also missing</p>
+                </article>
+                <article class="pr-card lift fill-sky">
+                    <p class="pr-label">Below the required level</p>
+                    <div class="pr-stack"><p class="pr-big">{gapCount}</p><span class="pr-pill">To improve</span></div>
+                    <p class="pr-note-line">Skills to practise further</p>
+                </article>
+            </section>
+
+            <template lwc:if={hasSkills}>
+                <section class="pr-card">
+                    <div class="pr-card-head"><h2 class="pr-card-title">Skill by skill</h2></div>
+                    <div class="pr-table-wrap">
+                        <table class="pr-table">
+                            <thead>
+                                <tr><th>Skill</th><th>Category</th><th class="pr-num">Required</th><th class="pr-num">Yours</th><th class="pr-num">Gap</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={skillRows} for:item="skill">
+                                    <tr key={skill.rowKey}>
+                                        <td><span class="skill">{skill.requiredSkillName}</span></td>
+                                        <td class="pr-muted">{skill.skillCategory}</td>
+                                        <td class="pr-num">{skill.requiredProficiency}</td>
+                                        <td class="pr-num">{skill.actualProficiency}</td>
+                                        <td class="pr-num">{skill.skillGap}</td>
+                                        <td><span class={skill.statusClass}>{skill.status}</span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </template>
+
+        </template>
+
+        <template lwc:if={hasPlanCard}>
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">Improvement plan</h2>
+                        <p class="pr-card-desc">{planMeta}</p>
+                    </div>
+                </div>
+                <template lwc:if={mentorAskedChanges}>
+                    <div class="pr-info mentor-note"><strong>Your mentor's note:</strong> {aiPlan.mentorComments}</div>
+                </template>
+                <template lwc:if={aiGenerating}>
+                    <div class="writing" role="status" aria-live="polite">
+                        <div class="orb-wrap">
+                            <div class="orb"></div>
+                            <lightning-icon icon-name="utility:sparkles" size="small" class="orb-icon"></lightning-icon>
+                        </div>
+                        <div class="writing-body">
+                            <p class="writing-title">Writing your career plan<span class="dots"><i></i><i></i><i></i></span></p>
+                            <p class="writing-stage">{stageText}</p>
+                            <ol class="steps">
+                                <template for:each={stageSteps} for:item="st">
+                                    <li key={st.key} class={st.className}><span class="tick"></span>{st.label}</li>
+                                </template>
+                            </ol>
+                            <p class="pr-muted pr-small">You can leave this page. The plan keeps being written and will be here when you come back.</p>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:if={aiFailed}>
+                    <div class="pr-error">{aiError} Press <strong>Create new plan</strong> to try again.</div>
+                </template>
+                <template lwc:if={aiCompleted}>
+                    <c-plan-view recommendations={aiPlan.recommendations} roadmap={aiPlan.roadmap}></c-plan-view>
+                </template>
+            </section>
+        </template>
+
+        <template lwc:if={showIntro}>
+            <section class="pr-card empty">
+                <p class="pr-empty">You have no career plan yet. Press <strong>Create plan</strong>: the AI compares your skills with your target role and writes your plan in about a minute.</p>
+            </section>
+        </template>
+    </div>
+</template>

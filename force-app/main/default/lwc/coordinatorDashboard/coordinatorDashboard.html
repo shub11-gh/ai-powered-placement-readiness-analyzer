@@ -1,0 +1,193 @@
+
+<template>
+    <div class="pr-page">
+
+        <section class="pr-card intro">
+            <div class="intro-icon"><lightning-icon icon-name="utility:chart" size="small"></lightning-icon></div>
+            <div class="intro-text">
+                <h2 class="pr-card-title">Cohort overview</h2>
+                <p class="pr-card-desc">Readiness across every student, the weakest areas by branch, and each student's status.</p>
+            </div>
+            <button class={refreshClass} title="Refresh" onclick={handleRefresh} disabled={isLoading}>
+                <lightning-icon icon-name="utility:refresh" size="x-small"></lightning-icon>
+            </button>
+        </section>
+
+        <template lwc:if={showSkeleton}>
+            <div class="pr-grid-4" aria-busy="true" aria-label="Loading"><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div></div>
+            <div class="pr-card"><span class="pr-skel w30"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div>
+        </template>
+
+        <template if:true={error}>
+            <div class="pr-error">{error}</div>
+        </template>
+
+        <template if:true={dashboard}>
+
+            <!-- Same card pattern and colour order as the student and mentor dashboards: green, rose, sky, amber. -->
+            <section class="pr-grid-4 stats">
+                <article class="pr-card lift fill-violet">
+                    <div class="pr-card-head"><h2 class="pr-card-title">Students</h2>
+                        <button class="pr-circ" title="All students" data-page="students" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                    <div class="pr-stack"><p class="pr-big">{dashboard.totalStudents}</p><span class="pr-pill teal">With a profile</span></div>
+                    <p class="pr-note-line">{notAssessedNote}</p>
+                </article>
+                <article class="pr-card lift fill-rose">
+                    <div class="pr-card-head"><h2 class="pr-card-title">Need support</h2>
+                        <button class="pr-circ" title="All students" data-page="students" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                    <div class="pr-stack"><p class="pr-big">{dashboard.improvementStudents}</p><span class="pr-pill orange">Below 65</span></div>
+                    <p class="pr-note-line">{atRiskNote}</p>
+                </article>
+                <article class="pr-card lift fill-sky">
+                    <div class="pr-card-head"><h2 class="pr-card-title">On track</h2>
+                        <button class="pr-circ" title="All students" data-page="students" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                    <div class="pr-stack"><p class="pr-big">{dashboard.readyStudents}</p><span class="pr-pill lime">65 and above</span></div>
+                    <p class="pr-note-line">{readyNote}</p>
+                </article>
+                <article class="pr-card lift fill-amber">
+                    <div class="pr-card-head"><h2 class="pr-card-title">Average readiness</h2>
+                        <button class="pr-circ" title="All students" data-page="students" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                    <div class="pr-stack"><p class="pr-big">{dashboard.averageReadiness}<small>%</small></p><span class="pr-pill sky">Assessed only</span></div>
+                    <p class="pr-note-line">Across students who have a score.</p>
+                </article>
+            </section>
+
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">Readiness bands</h2>
+                        <p class="pr-card-desc">Ready 80+, Almost Ready 65 to 79, Developing 45 to 64, At Risk below 45.</p>
+                    </div>
+                </div>
+                <div class="band-bar">
+                    <template for:each={visibleBandSegments} for:item="seg">
+                        <div key={seg.band} class={seg.segmentClass} style={seg.segmentStyle}
+                            title={seg.band}>{seg.count}</div>
+                    </template>
+                </div>
+                <div class="band-legend">
+                    <template for:each={bandSegments} for:item="seg">
+                        <span key={seg.band} class="legend-item">
+                            <span class={seg.legendClass}></span>{seg.band}: {seg.count}
+                        </span>
+                    </template>
+                </div>
+            </section>
+
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">Weak areas by branch</h2>
+                        <p class="pr-card-desc">Average score in each area for assessed students. Red cells show where training would help most.</p>
+                    </div>
+                </div>
+                <template lwc:if={hasHeatmap}>
+                    <div class="pr-table-wrap">
+                        <table class="pr-table heatmap">
+                            <thead>
+                                <tr>
+                                    <th>Branch</th>
+                                    <th class="pr-num">Students</th>
+                                    <template for:each={dashboard.dimensionLabels} for:item="label">
+                                        <th key={label}>{label}</th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={heatRows} for:item="row">
+                                    <tr key={row.branch}>
+                                        <td class="student-name">{row.branch}</td>
+                                        <td class="pr-num">{row.students}</td>
+                                        <template for:each={row.cells} for:item="cell">
+                                            <td key={cell.cellKey} class={cell.cellClass}>{cell.label}</td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="pr-empty">No assessed students yet.</p>
+                </template>
+            </section>
+
+            <section class="pr-card">
+
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">Students</h2>
+                        <p class="pr-card-desc">Filter by branch or band, or search by name or USN.</p>
+                    </div>
+                    <div class="export">
+                        <span class="pr-pill dark">{filteredStudents.length} shown</span>
+                        <button class="pr-btn ghost small" onclick={handleExportCsv} title="Download the students shown as a spreadsheet">Excel (CSV)</button>
+                        <button class="pr-btn ghost small" onclick={handlePrint} title="Print this report or save it as a PDF">Print / PDF</button>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+
+                    <div>
+                        <p class="pr-field-label">Search</p>
+                        <lightning-input type="search" label="Search" variant="label-hidden" placeholder="Name or USN"
+                            value={searchTerm} onchange={handleSearch}></lightning-input>
+                    </div>
+                    <div>
+                        <p class="pr-field-label">Branch</p>
+                        <lightning-combobox label="Branch" variant="label-hidden" value={selectedBranch}
+                            options={branchOptions} onchange={handleBranchChange}></lightning-combobox>
+                    </div>
+                    <div>
+                        <p class="pr-field-label">Readiness</p>
+                        <lightning-combobox label="Readiness" variant="label-hidden" value={selectedStatus}
+                            options={statusOptions} onchange={handleStatusChange}></lightning-combobox>
+                    </div>
+
+                </div>
+
+                <template if:true={hasStudents}>
+                    <div class="pr-table-wrap">
+                        <table class="pr-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>USN</th>
+                                    <th>Branch</th>
+                                    <th class="pr-num">CGPA</th>
+                                    <th>Target role</th>
+                                    <th class="pr-num">Score</th>
+                                    <th>Band</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <template for:each={filteredStudents}
+                                    for:item="student">
+                                    <tr key={student.studentId}>
+                                        <td class="student-name">{student.studentName}</td>
+                                        <td>{student.usn}</td>
+                                        <td>{student.branch}</td>
+                                        <td class="pr-num">{student.cgpa}</td>
+                                        <td>{student.targetRole}</td>
+                                        <td class="pr-num"><strong>{student.scoreLabel}</strong></td>
+                                        <td>
+                                            <span class={student.statusClass}>
+                                                {student.statusLabel}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <template if:false={hasStudents}>
+                    <p class="pr-empty">No students match your search or filters.</p>
+                </template>
+
+            </section>
+        </template>
+    </div>
+</template>

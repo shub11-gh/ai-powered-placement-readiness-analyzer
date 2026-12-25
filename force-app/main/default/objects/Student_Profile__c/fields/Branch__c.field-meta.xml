@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Branch__c</fullName>
+    <description>Student&apos;s academic engineering branch.</description>
+    <label>Branch</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Computer Science and Engineering</fullName>
+                <default>false</default>
+                <label>Computer Science and Engineering</label>
+            </value>
+            <value>
+                <fullName>Information Science and Engineering</fullName>
+                <default>false</default>
+                <label>Information Science and Engineering</label>
+            </value>
+            <value>
+                <fullName>Electronics and Communication Engineering</fullName>
+                <default>false</default>
+                <label>Electronics and Communication Engineering</label>
+            </value>
+            <value>
+                <fullName>Electrical and Electronics Engineering</fullName>
+                <default>false</default>
+                <label>Electrical and Electronics Engineering</label>
+            </value>
+            <value>
+                <fullName>Mechanical Engineering</fullName>
+                <default>false</default>
+                <label>Mechanical Engineering</label>
+            </value>
+            <value>
+                <fullName>Civil Engineering</fullName>
+                <default>false</default>
+                <label>Civil Engineering</label>
+            </value>
+            <value>
+                <fullName>Artificial Intelligence and Machine Learning</fullName>
+                <default>false</default>
+                <label>Artificial Intelligence and Machine Learning</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

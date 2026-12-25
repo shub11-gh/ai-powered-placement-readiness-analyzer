@@ -1,0 +1,62 @@
+<template>
+    <div class="pr-page">
+        <article class="pr-card">
+            <div class="pr-card-head">
+                <div class="head-main">
+                    <div class="intro-icon"><lightning-icon icon-name="utility:file" size="small"></lightning-icon></div>
+                    <div>
+                    <h2 class="pr-card-title">Resume</h2>
+                    <p class="pr-card-desc">AI reads your resume and lists your skills, projects, internships and certifications.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload pr-tile teal">
+                <div class="upload-icon"><lightning-icon icon-name="utility:upload" size="small"></lightning-icon></div>
+                <div class="upload-text">
+                    <p class="upload-title">Upload your resume as a PDF</p>
+                    <p class="pr-muted pr-small">Up to 4 MB. Personal details are not stored. Each item counts fully once your mentor verifies it.</p>
+                </div>
+                <lightning-file-upload accept={acceptedFormats} record-id={studentId}
+                    onuploadfinished={handleUploadFinished} disabled={isProcessing}></lightning-file-upload>
+            </div>
+
+            <template lwc:if={isProcessing}>
+                <div class="status pr-tile sky">
+                    <div class="grow"><p>{resume.message}</p>
+                        <span class="pr-progress" role="progressbar" aria-label="Reading resume"></span></div>
+                </div>
+            </template>
+            <template lwc:if={hasResult}>
+                <p class={statusClass}>{resume.message}</p>
+            </template>
+            <template lwc:if={errorMessage}>
+                <p class="pr-error">{errorMessage}</p>
+            </template>
+        </article>
+
+        <template lwc:if={hasSkills}>
+            <section class="pr-grid-2">
+                <article class="pr-card">
+                    <div class="pr-card-head"><h2 class="pr-card-title">Skills found</h2></div>
+                    <div class="chips">
+                        <template for:each={resume.extractedSkills} for:item="s">
+                            <span key={s} class="pr-pill teal">{s}</span>
+                        </template>
+                    </div>
+                </article>
+                <article class="pr-card">
+                    <div class="pr-card-head"><h2 class="pr-card-title">Projects, internships and certifications</h2></div>
+                    <template lwc:if={hasAchievements}>
+                        <ul class="list">
+                            <template for:each={resume.extractedAchievements} for:item="a">
+                                <li key={a}>{a}</li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else><p class="pr-empty">None found.</p></template>
+                </article>
+            </section>
+        </template>
+    </div>
+</template>

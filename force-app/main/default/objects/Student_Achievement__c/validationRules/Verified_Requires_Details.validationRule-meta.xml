@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Verified_Requires_Details</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Verification_Status__c, &quot;Verified&quot;),
+    OR(
+        ISBLANK(Title__c),
+        ISBLANK(TEXT(Achievement_Type__c))
+    )
+)</errorConditionFormula>
+    <errorMessage>Verified achievements must have a title and achievement type.</errorMessage>
+</ValidationRule>

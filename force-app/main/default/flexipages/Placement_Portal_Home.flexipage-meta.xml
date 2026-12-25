@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Home page of the Placement Portal app. Home pages have no page title strip, so the portal fills the page.</description>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>placementPortal</componentName>
+                <identifier>c_placementPortal_home</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>main</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <masterLabel>Placement Portal Home</masterLabel>
+    <template>
+        <name>c:placementHomeTemplate</name>
+    </template>
+    <type>HomePage</type>
+</FlexiPage>

@@ -1,0 +1,280 @@
+<template>
+    <template lwc:if={isReady}>
+        <div class="wz">
+            <aside class="steps" aria-label="Setup steps">
+                <p class="brand">PlaceReady</p>
+                <p class="sub">Set up your profile</p>
+                <ol class="step-list">
+                    <template for:each={sideSteps} for:item="s">
+                        <li key={s.key} class={s.className}><span class="n">{s.mark}</span>{s.name}</li>
+                    </template>
+                </ol>
+            </aside>
+
+            <section class="main">
+                <p class="kicker">{kicker}</p>
+
+                <!-- 1. Welcome -->
+                <template lwc:if={isWelcome}>
+                    <h1>Welcome, {setup.firstName}</h1>
+                    <p class="lead">Before you start, a few minutes of setup. Your answers help us guide you in the right direction and prepare you for placements.</p>
+                    <div class="note"><b>What we use and why.</b> Your academic details, test results and skills are used to calculate your readiness. If you upload a resume, AI reads it to list your skills; your name and contact details are not sent to the AI. Your mentor and placement coordinator can see your progress. You can ask the coordinator to delete your data at any time.</div>
+                    <label class="agree">
+                        <input type="checkbox" checked={consent} onchange={handleConsent}>
+                        <span>I understand and agree to this use of my data.</span>
+                    </label>
+                </template>
+
+                <!-- 2. Academic details -->
+                <template lwc:if={isAcademic}>
+                    <h1>Academic details</h1>
+                    <p class="lead">Some details are fetched from your college records. Check them and fill in the rest.</p>
+                    <div class="grid2">
+                        <div class="fld"><span class="lbl">Full name</span><div class="in ro">{setup.name}</div></div>
+                        <div class="fld"><span class="lbl">USN</span><div class="in ro">{setup.usn}</div></div>
+                        <div class="fld"><span class="lbl">Branch</span><div class="in ro">{setup.branch}</div></div>
+                        <div class="fld">
+                            <label for="gy">Graduation year</label>
+                            <input id="gy" class="in" type="number" min="2000" max="2100" step="1" data-field="graduationYear"
+                                value={form.graduationYear} onchange={handleField}>
+                        </div>
+                        <div class="fld">
+                            <label for="cg">CGPA (previous semester)</label>
+                            <input id="cg" class="in" type="number" min="0" max="10" step="0.01" placeholder="Leave empty if no results yet"
+                                data-field="cgpa" value={form.cgpa} onchange={handleField}>
+                        </div>
+                        <div class="fld">
+                            <label for="bl">Active backlogs</label>
+                            <input id="bl" class="in" type="number" min="0" step="1" data-field="backlogs"
+                                value={form.backlogs} onchange={handleField}>
+                        </div>
+                        <div class="fld">
+                            <label for="pe">Personal email</label>
+                            <input id="pe" class="in" type="email" placeholder="you@example.com" data-field="personalEmail"
+                                value={form.personalEmail} onchange={handleField}>
+                        </div>
+                        <div class="fld">
+                            <label for="li">LinkedIn (optional)</label>
+                            <input id="li" class="in" type="text" placeholder="linkedin.com/in/…" data-field="linkedin"
+                                value={form.linkedin} onchange={handleField}>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 3. Track -->
+                <template lwc:if={isTrack}>
+                    <h1>Your track</h1>
+                    <p class="lead">{trackLead}</p>
+                    <div class="grid2">
+                        <button class={foundationCardClass} data-track="Foundation" aria-pressed={foundationPressed} onclick={handlePickTrack}>
+                            <span class="ic lime"><lightning-icon icon-name="utility:trending" size="small"></lightning-icon></span>
+                            <span class="track-title">Foundation track
+                                <template lwc:if={foundationSuggested}><span class="pr-pill lime">Suggested</span></template>
+                            </span>
+                            <span class="track-text">For 1st and 2nd year students. Build strong computer science basics first, then explore the roles they lead to.</span>
+                            <span class="track-list">
+                                <span>Strengthen your core CS basics</span>
+                                <span>Explore roles and the skills they need</span>
+                                <span>Track your aptitude each semester</span>
+                            </span>
+                        </button>
+                        <button class={placementCardClass} data-track="Placement" aria-pressed={placementPressed} onclick={handlePickTrack}>
+                            <span class="ic sky"><lightning-icon icon-name="utility:target" size="small"></lightning-icon></span>
+                            <span class="track-title">Placement track
+                                <template lwc:if={placementSuggested}><span class="pr-pill lime">Suggested</span></template>
+                            </span>
+                            <span class="track-text">For 3rd and 4th year students. Check your basics, see how ready you are for your target role and what to fix first.</span>
+                            <span class="track-list">
+                                <span>Upload your resume</span>
+                                <span>Add GitHub and take the readiness tests</span>
+                                <span>Get a readiness score and plan</span>
+                            </span>
+                        </button>
+                    </div>
+                </template>
+
+                <!-- Foundation 4. Interests -->
+                <template lwc:if={isInterests}>
+                    <h1>What interests you?</h1>
+                    <p class="lead">Pick up to five. Not sure yet? Pick what you enjoyed in class or projects. You can change these any time.</p>
+                    <div class="chipwrap">
+                        <template for:each={interestChips} for:item="c">
+                            <button key={c.name} class={c.className} data-name={c.name} aria-pressed={c.pressed} onclick={handleInterest}>{c.name}</button>
+                        </template>
+                    </div>
+                    <div class="note">{interestNote}</div>
+                </template>
+
+                <!-- Foundation 5. Explore roles -->
+                <template lwc:if={isRoles}>
+                    <h1>Roles to explore</h1>
+                    <p class="lead">See what each role needs. Pick any that catch your eye, or skip this for now. You are not tied to them; you can explore other roles any time.</p>
+                    <template lwc:if={hasRoles}>
+                        <div class="roles">
+                            <template for:each={roleCards} for:item="r">
+                                <button key={r.name} class={r.className} data-name={r.name} aria-pressed={r.pressed} onclick={handleExploreRole}>
+                                    <span class="role-head"><span class="role-name">{r.name}</span>
+                                        <template lwc:if={r.on}><span class="pr-pill dark">Chosen</span></template>
+                                    </span>
+                                    <span class="role-text">{r.description}</span>
+                                    <template lwc:if={r.hasSkills}>
+                                        <span class="tags">
+                                            <template for:each={r.skills} for:item="s"><span key={s} class="tag">{s}</span></template>
+                                        </span>
+                                    </template>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="pr-empty">No roles are available yet. Ask the placement coordinator.</p></template>
+                </template>
+
+                <!-- Placement 4. Resume and skills -->
+                <template lwc:if={isResume}>
+                    <h1>Resume and skills</h1>
+                    <p class="lead">Upload your resume and AI lists the skills it finds. Check the list: remove anything wrong and add what's missing. Your mentor verifies each skill before it counts in full.</p>
+
+                    <template lwc:if={resumeProcessing}>
+                        <div class="upl">
+                            <div class="grow"><b>AI is reading your resume</b><p class="hint">This takes about a minute. You can keep editing your skills.</p>
+                                <span class="pr-progress" role="progressbar" aria-label="Reading your resume"></span></div>
+                        </div>
+                    </template>
+                    <template lwc:if={resumeDone}>
+                        <div class="upl">
+                            <span class="ic orange small"><lightning-icon icon-name="utility:file" size="x-small"></lightning-icon></span>
+                            <div class="grow"><b>Resume read by AI</b><p class="hint">{resume.message}</p></div>
+                            <span class="pr-pill lime">Done</span>
+                        </div>
+                    </template>
+                    <template lwc:if={resumeFailed}>
+                        <p class="pr-error">{resume.message}</p>
+                    </template>
+                    <template lwc:if={showUpload}>
+                        <div class="upl dashed">
+                            <span class="ic orange small"><lightning-icon icon-name="utility:upload" size="x-small"></lightning-icon></span>
+                            <div class="grow"><b>{uploadTitle}</b><p class="hint">Up to 4 MB.</p></div>
+                            <lightning-file-upload accept={acceptedFormats}
+                                record-id={setup.studentId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                        </div>
+                    </template>
+
+                    <template lwc:if={hasSkills}>
+                        <p class="list-head">{skillsCountLabel}</p>
+                        <ul class="skills">
+                            <template for:each={skillRows} for:item="s">
+                                <li key={s.skillId} class="skill">
+                                    <span class="skill-name">{s.name}</span>
+                                    <template lwc:if={s.verified}><span class="pr-pill lime">Verified</span></template>
+                                    <span class="pr-pill">{s.levelLabel}</span>
+                                    <template lwc:if={s.canRemove}>
+                                        <button class="link" data-id={s.skillId} onclick={handleRemoveSkill} disabled={busy}>Remove</button>
+                                    </template>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <template lwc:if={showAddSkill}>
+                        <div class="add">
+                            <input class="in" type="text" maxlength="80" placeholder="Skill, for example Java" aria-label="Skill name"
+                                data-field="name" value={newSkill.name} oninput={handleNewSkill}>
+                            <select class="in" aria-label="Kind of skill" data-field="category" onchange={handleNewSkill}>
+                                <option value="">Kind of skill</option>
+                                <template for:each={categoryOptions} for:item="c"><option key={c} value={c}>{c}</option></template>
+                            </select>
+                            <select class="in" aria-label="Your level" data-field="level" onchange={handleNewSkill}>
+                                <option value="">Your level</option>
+                                <template for:each={levelOptions} for:item="l"><option key={l} value={l}>{l}</option></template>
+                            </select>
+                            <button class="pr-btn small" onclick={handleAddSkill} disabled={addDisabled}>Add</button>
+                            <button class="pr-btn small ghost" onclick={handleCancelSkill}>Cancel</button>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <button class="link strong" onclick={handleShowAddSkill}>+ Add a skill</button>
+                    </template>
+                    <template lwc:if={showSkipHint}>
+                        <p class="hint skip">No resume yet? <button class="link inline" onclick={handleShowAddSkill}>Skip and add your skills by hand.</button></p>
+                    </template>
+                </template>
+
+                <!-- Placement 5. Coding profiles -->
+                <template lwc:if={isCoding}>
+                    <h1>Coding profiles</h1>
+                    <p class="lead">Optional. Your GitHub profile is added to your readiness profile, and your mentor can look at your projects there.</p>
+                    <div class="fld">
+                        <label for="gh">GitHub username</label>
+                        <input id="gh" class="in" type="text" placeholder="your-username" value={github} onchange={handleGithub}>
+                    </div>
+                    <div class="note gap">Your coding skills will be measured through a short assessment in the next step.</div>
+                </template>
+
+                <!-- Placement 6. Preferred role and test sections -->
+                <template lwc:if={isReadiness}>
+                    <h1>Your preferred role</h1>
+                    <p class="lead">Choose the role you are preparing for. Your readiness score is measured against what this role needs.</p>
+                    <template lwc:if={hasRoles}>
+                        <div class="roles">
+                            <template for:each={roleCards} for:item="r">
+                                <button key={r.name} class={r.className} data-name={r.name} aria-pressed={r.pressed} onclick={handleTargetRole}>
+                                    <span class="role-head"><span class="role-name">{r.name}</span>
+                                        <template lwc:if={r.on}><span class="pr-pill dark">Chosen</span></template>
+                                    </span>
+                                    <span class="role-text">{r.description}</span>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:if={hasTests}>
+                        <p class="list-head">Sections of the readiness test</p>
+                        <ul class="tests">
+                            <template for:each={testRows} for:item="t">
+                                <li key={t.assessmentId} class="test"><span class="test-name">{t.name}</span><span class="hint">{t.detail}</span></li>
+                            </template>
+                        </ul>
+                        <p class="hint">Take them in any order after setup. Your readiness score appears after the first one.</p>
+                    </template>
+                </template>
+
+                <!-- Done -->
+                <template lwc:if={isDone}>
+                    <div class="done-mark"><lightning-icon icon-name="utility:check" size="small"></lightning-icon></div>
+                    <h1>{doneTitle}</h1>
+                    <p class="lead">{doneLead}</p>
+                </template>
+
+                <template lwc:if={errorMessage}><p class="pr-error err" role="alert">{errorMessage}</p></template>
+
+                <div class="foot">
+                    <template lwc:if={showBack}><button class="pr-btn ghost" onclick={handleBack} disabled={busy}>Back</button></template>
+                    <template lwc:else><span></span></template>
+
+                    <template lwc:if={isWelcome}><button class="pr-btn" onclick={handleStart} disabled={startDisabled}>Start setup</button></template>
+                    <template lwc:if={isAcademic}><button class="pr-btn" onclick={handleAcademic} disabled={busy}>Continue</button></template>
+                    <template lwc:if={isTrack}><button class="pr-btn" onclick={handleTrack} disabled={busy}>Continue</button></template>
+                    <template lwc:if={isInterests}><button class="pr-btn" onclick={handleInterests} disabled={interestsDisabled}>Continue</button></template>
+                    <template lwc:if={isRoles}><button class="pr-btn" onclick={handleFinishFoundation} disabled={rolesDisabled}>Finish setup</button></template>
+                    <template lwc:if={isResume}><button class="pr-btn" onclick={handleSkillsDone} disabled={busy}>Continue</button></template>
+                    <template lwc:if={isCoding}><button class="pr-btn" onclick={handleCoding} disabled={busy}>Continue</button></template>
+                    <template lwc:if={isReadiness}><button class="pr-btn" onclick={handleFinishPlacement} disabled={readinessDisabled}>Finish setup</button></template>
+                    <template lwc:if={isDone}>
+                        <span class="done-actions">
+                            <button class="pr-btn ghost" onclick={handleDashboard}>Go to dashboard</button>
+                            <button class="pr-btn" onclick={handleDoneAction}>{doneAction}</button>
+                        </span>
+                    </template>
+                </div>
+            </section>
+        </div>
+    </template>
+    <template lwc:elseif={loadError}>
+        <div class="pr-error">{loadError}</div>
+    </template>
+    <template lwc:else>
+        <div class="wz" aria-busy="true" aria-label="Loading setup">
+            <aside class="steps"><span class="pr-skel w60"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></aside>
+            <section class="main"><span class="pr-skel big"></span><span class="pr-skel w80"></span><span class="pr-skel w60"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></section>
+        </div>
+    </template>
+</template>

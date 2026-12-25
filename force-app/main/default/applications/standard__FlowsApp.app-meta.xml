@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>FlowsApp</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>standard-FlowRecord</tabs>
+    <tabs>standard-FlowOrchestration</tabs>
+    <tabs>standard-GlobalFlowResources</tabs>
+    <tabs>standard-Monitor</tabs>
+    <tabs>standard-EngagementSignal</tabs>
+    <tabs>standard-ActionHub</tabs>
+    <tabs>standard-FlowLogs</tabs>
+    <tabs>standard-Tags</tabs>
+    <tabs>Student_Profile__c</tabs>
+    <tabs>Assessment__c</tabs>
+    <tabs>Assessment_Result__c</tabs>
+    <tabs>Job_Role__c</tabs>
+    <tabs>Assessment_Question__c</tabs>
+    <tabs>Student_Achievement__c</tabs>
+    <tabs>Role_Skill_Requirement__c</tabs>
+    <tabs>AI_Analysis__c</tabs>
+    <tabs>Skill__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>FlowsApp_UtilityBar</utilityBar>
+</CustomApplication>

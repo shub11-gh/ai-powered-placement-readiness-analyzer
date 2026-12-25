@@ -1,0 +1,174 @@
+<template>
+    <div class="pr-page">
+        <template lwc:if={errorMessage}>
+            <div class="pr-error">{errorMessage}</div>
+        </template>
+        <template lwc:if={showSkeleton}>
+            <div class="pr-grid-4" aria-busy="true" aria-label="Loading"><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div></div>
+            <div class="pr-card"><span class="pr-skel w30"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div>
+        </template>
+
+        <template lwc:if={overview}>
+            <!-- Overview: numbers and the student list -->
+            <template lwc:if={showOverview}>
+                <section class="pr-grid-4 stats">
+                    <article class="pr-card lift fill-violet">
+                        <div class="pr-card-head"><h2 class="pr-card-title">Students</h2>
+                            <button class="pr-circ" title="All your students" data-page="students" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                        <div class="pr-stack"><p class="pr-big">{menteeCount}</p><span class="pr-pill lime">{readyCount} Ready</span></div>
+                        <p class="pr-note-line">Assigned to you by the coordinator.</p>
+                    </article>
+                    <article class="pr-card lift fill-rose">
+                        <div class="pr-card-head"><h2 class="pr-card-title">Need attention</h2>
+                            <button class="pr-circ" title="All your students" data-page="students" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                        <div class="pr-stack"><p class="pr-big">{attentionCount}</p><span class="pr-pill orange">Below 65</span></div>
+                        <p class="pr-note-line">{atRiskCount} of them At Risk.</p>
+                    </article>
+                    <article class="pr-card lift fill-sky">
+                        <div class="pr-card-head"><h2 class="pr-card-title">To verify</h2>
+                            <button class="pr-circ" title="Verify evidence" data-page="m-verify" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                        <div class="pr-stack"><p class="pr-big">{queueCount}</p><span class="pr-pill dark">Skills, achievements</span></div>
+                        <p class="pr-note-line">They count fully once you verify them.</p>
+                    </article>
+                    <article class="pr-card lift fill-amber">
+                        <div class="pr-card-head"><h2 class="pr-card-title">Plans to review</h2>
+                            <button class="pr-circ" title="Review plans" data-page="m-plans" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
+                        <div class="pr-stack"><p class="pr-big">{planCount}</p><span class="pr-pill sky">Written by AI</span></div>
+                        <p class="pr-note-line">Approve them or ask for changes.</p>
+                    </article>
+                </section>
+
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <div>
+                            <h2 class="pr-card-title">Your students</h2>
+                            <p class="pr-card-desc">Lowest scores first. Select a student for their summary.</p>
+                        </div>
+                        <button class={refreshClass} title="Refresh" onclick={load} disabled={isBusy}><lightning-icon icon-name="utility:refresh" size="x-small"></lightning-icon></button>
+                    </div>
+                    <template lwc:if={hasMentees}>
+                        <div class="pr-chips" role="group" aria-label="Filter by band">
+                            <template for:each={bandOptions} for:item="b">
+                                <button key={b.value} class={b.className} data-band={b.value} onclick={handleBand}>{b.label}</button>
+                            </template>
+                        </div>
+                        <template for:each={menteeRows} for:item="m">
+                            <div key={m.studentId} class="mrow" data-id={m.studentId} onclick={handleOpenStudent}>
+                                <div class={m.avatarClass}>{m.initials}</div>
+                                <div class="mname"><p>{m.name}</p><span>{m.role}</span></div>
+                                <div class="pr-ring sm" style={m.ringStyle}><span>{m.scoreLabel}</span></div>
+                                <div class="mtags">
+                                    <span class={m.bandClass}>{m.band}</span>
+                                    <div class="mprog"><div class="pr-striped"><div style={m.taskStyle}></div></div><span>{m.taskLabel}</span></div>
+                                    <template lwc:if={m.hasOverdue}><span class="pr-pill orange">{m.overdueLabel}</span></template>
+                                    <template lwc:else><span class="pr-pill">On time</span></template>
+                                    <template lwc:if={m.hasPending}><span class="pr-pill dark">{m.pendingLabel}</span></template>
+                                    <template lwc:else><span class="pr-pill">Nothing to verify</span></template>
+                                </div>
+                                <span class="pr-circ chev"><lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon></span>
+                            </div>
+                        </template>
+                        <template lwc:if={noFilteredMentees}><p class="pr-empty">No students in this band.</p></template>
+                    </template>
+                    <template lwc:else>
+                        <p class="pr-empty">No students are assigned to you yet. Ask the placement coordinator to set you as their mentor.</p>
+                    </template>
+                </section>
+            </template>
+
+            <!-- Evidence to verify -->
+            <template lwc:if={showVerify}>
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <div>
+                            <h2 class="pr-card-title">Verify evidence</h2>
+                            <p class="pr-card-desc">Open the link, then verify or reject. Skills and achievements count fully only after you verify them.</p>
+                        </div>
+                    </div>
+                    <template lwc:if={hasQueue}>
+                        <template for:each={queueRows} for:item="q">
+                            <div key={q.recordId} class={q.tileClass}>
+                                <div class="ev-main">
+                                    <span class="kind">{q.kindLabel}<template lwc:if={q.source}> · {q.source}</template></span>
+                                    <h3>{q.title}</h3>
+                                    <p>{q.studentName}<template lwc:if={q.detail}> · {q.detail}</template></p>
+                                    <template lwc:if={q.evidenceUrl}>
+                                        <a href={q.evidenceUrl} target="_blank" rel="noopener noreferrer">Open evidence</a>
+                                    </template>
+                                </div>
+                                <div class="ev-actions">
+                                    <template lwc:if={q.isSkill}>
+                                        <lightning-input type="number" label="Proficiency" variant="label-hidden" placeholder="0-100" min="0" max="100"
+                                            value={q.proficiencyValue} data-id={q.recordId} onchange={handleProficiency} class="prof"></lightning-input>
+                                    </template>
+                                    <button class="pr-btn small" data-id={q.recordId} data-kind={q.kind} data-decision="approve" onclick={handleVerify} disabled={isBusy}>Verify</button>
+                                    <button class="pr-btn ghost small" data-id={q.recordId} data-kind={q.kind} data-decision="reject" onclick={handleVerify} disabled={isBusy}>Reject</button>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <div class="pr-tile teal done"><lightning-icon icon-name="utility:success" size="small"></lightning-icon><p>All caught up. Nothing to verify.</p></div>
+                    </template>
+                </section>
+            </template>
+
+            <!-- Career plans to review -->
+            <template lwc:if={showPlans}>
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <div>
+                            <h2 class="pr-card-title">Career plans to review</h2>
+                            <p class="pr-card-desc">Written by AI. Approve a plan, or ask for changes with a comment the student will see.</p>
+                        </div>
+                    </div>
+                    <template lwc:if={hasPlans}>
+                        <template for:each={planRows} for:item="p">
+                            <div key={p.analysisId} class="plan">
+                                <div class="plan-head">
+                                    <div>
+                                        <p class="plan-name">{p.studentName}</p>
+                                        <p class="pr-muted pr-small">{p.role} · {p.analysisDate}</p>
+                                    </div>
+                                    <span class="pr-pill orange">Pending</span>
+                                </div>
+                                <button class="toggle" data-id={p.analysisId} onclick={handleTogglePlan} aria-expanded={p.expandedAria}>
+                                    <lightning-icon icon-name={p.toggleIcon} size="xx-small"></lightning-icon>
+                                    <span>{p.toggleLabel}</span>
+                                </button>
+                                <div class={p.bodyClass}>
+                                    <div class="collapse-inner">
+                                        <div class="accordion">
+                                            <button class={p.recHeadClass} data-id={p.analysisId} data-part="rec" onclick={handleToggleSection} aria-expanded={p.recAria}>
+                                                <lightning-icon icon-name={p.recIcon} size="xx-small"></lightning-icon><span>Recommendations</span>
+                                            </button>
+                                            <div class={p.recClass}><div class="collapse-inner"><div class="acc-body">
+                                                <c-plan-view recommendations={p.recommendations} section="rec"></c-plan-view>
+                                            </div></div></div>
+                                            <button class={p.roadHeadClass} data-id={p.analysisId} data-part="road" onclick={handleToggleSection} aria-expanded={p.roadAria}>
+                                                <lightning-icon icon-name={p.roadIcon} size="xx-small"></lightning-icon><span>8-week roadmap</span>
+                                            </button>
+                                            <div class={p.roadClass}><div class="collapse-inner"><div class="acc-body">
+                                                <c-plan-view roadmap={p.roadmap} section="road"></c-plan-view>
+                                            </div></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="pr-field-label">Comment for the student (needed to ask for changes)</p>
+                                <lightning-textarea label="Comment for the student" variant="label-hidden" value={p.commentValue}
+                                    data-id={p.analysisId} onchange={handleComment}></lightning-textarea>
+                                <div class="plan-actions">
+                                    <button class="pr-btn" data-id={p.analysisId} data-decision="approve" onclick={handleReview} disabled={isBusy}>Approve</button>
+                                    <button class="pr-btn ghost" data-id={p.analysisId} data-decision="changes" onclick={handleReview} disabled={isBusy}>Request changes</button>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <div class="pr-tile teal done"><lightning-icon icon-name="utility:success" size="small"></lightning-icon><p>All caught up. No plans waiting.</p></div>
+                    </template>
+                </section>
+            </template>
+        </template>
+    </div>
+</template>

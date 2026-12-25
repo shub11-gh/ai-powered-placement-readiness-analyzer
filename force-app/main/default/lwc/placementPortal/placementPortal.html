@@ -1,0 +1,164 @@
+<template>
+    <template lwc:if={needsSetup}>
+        <div class={setupClass}>
+            <c-setup-wizard onfinished={handleSetupFinished}></c-setup-wizard>
+        </div>
+    </template>
+    <template lwc:else>
+    <div class={appClass}>
+        <!-- Phones and small tablets: a top bar with a menu button; the side menu slides in. -->
+        <div class="mbar">
+            <button class="burger" onclick={handleMenuToggle} aria-label="Open menu" aria-expanded={menuExpanded}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16"></path>
+                </svg>
+            </button>
+            <p class="brand-name">PlaceReady</p>
+        </div>
+        <template lwc:if={menuOpen}>
+            <div class="drawer-backdrop" onclick={closeMenu}></div>
+        </template>
+        <aside class={sideClass} style={sideStyle} onkeydown={handleMenuKey}>
+            <div class="brand">
+                <p class="brand-name">PlaceReady</p>
+                <button class="drawer-close" onclick={closeMenu} aria-label="Close menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <template lwc:if={showMenuSkeleton}>
+                <div class="menu" aria-busy="true" aria-label="Loading menu">
+                    <span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span>
+                </div>
+            </template>
+            <template lwc:if={hasRole}>
+                <nav class="menu" aria-label="Portal menu">
+                    <template for:each={menuItems} for:item="m">
+                        <button key={m.page} class={m.className} data-page={m.page} onclick={handleNav}>
+                            <lightning-icon icon-name={m.icon} size="x-small" class="nav-icon"></lightning-icon>
+                            <span class="nav-label">{m.label}</span>
+                            <template lwc:if={m.hasBadge}><span class="badge">{m.count}</span></template>
+                        </button>
+                    </template>
+                </nav>
+            </template>
+            <div class="side-foot">
+                <button class="nav theme" onclick={handleTheme} aria-label={themeAria}>
+                    <template lwc:if={isDark}>
+                        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+                        </svg>
+                    </template>
+                    <template lwc:else>
+                        <svg class="nav-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+                        </svg>
+                    </template>
+                    <span class="nav-label">{themeLabel}</span>
+                </button>
+                <button class="nav signout" onclick={handleSignOut}>
+                    <lightning-icon icon-name="utility:logout" size="x-small" class="nav-icon"></lightning-icon>
+                    <span class="nav-label">Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="top">
+                <div class="hello">
+                    <template lwc:if={context}>
+                        <h1>{greeting}</h1>
+                        <p>{greetingNote}</p>
+                    </template>
+                    <template lwc:else>
+                        <span class="pr-skel big skel-hello"></span><span class="pr-skel w40"></span>
+                    </template>
+                </div>
+                <template lwc:if={showRoleSwitch}>
+                    <div class="switch" role="group" aria-label="View as">
+                        <template for:each={roleOptions} for:item="r">
+                            <button key={r.value} class={r.className} data-role={r.value} onclick={handleRole}>{r.label}</button>
+                        </template>
+                    </div>
+                </template>
+                <template lwc:if={context}>
+                    <div class="user">
+                        <div class="user-text">
+                            <p class="user-name">{context.userName}</p>
+                            <p class="user-role">{roleLabel}</p>
+                        </div>
+                        <div class="pr-avatar">{context.initials}</div>
+                    </div>
+                </template>
+            </header>
+
+            <template lwc:if={isLoading}>
+                <div class="skel-page"><div class="pr-grid-4" aria-busy="true" aria-label="Loading"><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div><div class="pr-card pr-skel-card"><span class="pr-skel w40"></span><span class="pr-skel big"></span><span class="pr-skel w60"></span></div></div>
+                <div class="pr-card"><span class="pr-skel w30"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div></div>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="pr-error">{errorMessage}</div>
+            </template>
+            <template lwc:if={hasNoRole}>
+                <div class="pr-card notice">
+                    <h2>Your account isn't set up yet</h2>
+                    <p class="pr-muted">Ask the placement coordinator to link your student profile or give you mentor access.</p>
+                </div>
+            </template>
+
+            <template lwc:if={hasRole}>
+                <div class="content">
+                    <template lwc:if={isHome}><div class="page"><c-student-dashboard onnavigate={handleNavigate}></c-student-dashboard></div></template>
+                    <template lwc:if={isFoundationHome}><div class="page">
+                        <c-foundation-home onnavigate={handleNavigate} onreopensetup={handleReopenSetup}></c-foundation-home>
+                    </div></template>
+                    <template lwc:if={isTests}><div class="page"><c-student-assessment preselect-id={testToOpen}></c-student-assessment></div></template>
+                    <template lwc:if={isActions}><div class="page">
+                        <c-student-action-plan student-id={context.studentProfileId}></c-student-action-plan>
+                    </div></template>
+                    <template lwc:if={isPlan}><div class="page">
+                        <c-skill-gap-analysis record-id={context.studentProfileId}></c-skill-gap-analysis>
+                    </div></template>
+                    <template lwc:if={isResume}><div class="page">
+                        <c-student-resume student-id={context.studentProfileId}></c-student-resume>
+                    </div></template>
+
+                    <template lwc:if={isMentorOverview}><div class="page">
+                        <c-mentor-dashboard portal-mode view="overview" onopenstudent={handleOpenStudent}
+                            onnavigate={handleNavigate} onchanged={handleChanged}></c-mentor-dashboard>
+                    </div></template>
+                    <template lwc:if={isMentorVerify}><div class="page">
+                        <c-mentor-dashboard portal-mode view="verify" onopenstudent={handleOpenStudent}
+                            onchanged={handleChanged}></c-mentor-dashboard>
+                    </div></template>
+                    <template lwc:if={isMentorPlans}><div class="page">
+                        <c-mentor-dashboard portal-mode view="plans" onopenstudent={handleOpenStudent}
+                            onchanged={handleChanged}></c-mentor-dashboard>
+                    </div></template>
+
+                    <template lwc:if={isCohort}><div class="page"><c-coordinator-dashboard onnavigate={handleNavigate}></c-coordinator-dashboard></div></template>
+                    <template lwc:if={isStudents}><div class="page">
+                        <c-portal-student-list scope={studentListScope} onopenstudent={handleOpenStudent}></c-portal-student-list>
+                    </div></template>
+                    <template lwc:if={isSnapshot}><div class="page">
+                        <c-student-snapshot student-id={snapshotId} can-reset-setup={canResetSetup} onclose={handleCloseSnapshot}></c-student-snapshot>
+                    </div></template>
+                </div>
+            </template>
+        </div>
+        <template lwc:if={confirmingSignOut}>
+            <div class="confirm-backdrop" onclick={handleCancelSignOut}></div>
+            <div class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="signout-title"
+                onkeydown={handleConfirmKey}>
+                <h2 id="signout-title">Sign out of PlaceReady?</h2>
+                <div class="confirm-actions">
+                    <button class="cancel" onclick={handleCancelSignOut}>Cancel</button>
+                    <button class="go" onclick={handleConfirmSignOut} disabled={signingOut}>{signOutLabel}</button>
+                </div>
+            </div>
+        </template>
+    </div>
+    </template>
+</template>

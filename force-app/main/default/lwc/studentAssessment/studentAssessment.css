@@ -1,0 +1,32 @@
+@import 'c/portalTheme';
+
+.intro { display: flex; align-items: center; gap: 16px; }
+.intro-icon {
+    width: 48px; height: 48px; border-radius: 14px; background: var(--pr-lime); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; --slds-c-icon-color-foreground-default: var(--pr-lime-ink);
+}
+/* Test picker: label on top, the list and the Start button on one line, button at the right end. */
+.pick-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+/* The list box reserves space under itself for help text, so centring would push the button low: line it up with the box instead. */
+.pick-row .pr-btn { margin-top: -4px; }
+/* Nothing in this card may clip the open list of tests. */
+.pick { overflow: visible; z-index: 2; }
+.picker { flex: 1 1 320px; max-width: 560px; }
+.question { padding: 16px 18px; margin-bottom: 12px; border-radius: 18px; background: var(--pr-hover); animation: pr-rise 0.3s ease-out both; }
+.q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.q-text { font-weight: 500; font-size: 15px; margin: 0; }
+.actions { display: flex; justify-content: flex-end; padding-top: 8px; }
+.result { margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--pr-lime); color: var(--pr-lime-ink); }
+.result-title { font-weight: 600; font-size: 16px; margin: 0 0 2px; }
+.result p { margin: 0; }
+
+@media (max-width: 40rem) {
+    .picker { max-width: none; }
+    .pick-row .pr-btn { width: 100%; margin-top: 0; }
+    .q-head { flex-wrap: wrap; }
+}
+
+/* Placeholders while the test list or a test's questions load. */
+.skel-field { flex: 1 1 320px; max-width: 560px; height: 40px; margin: 0; border-radius: 10px; }
+.skel-btn { width: 112px; height: 42px; margin: 0; border-radius: 999px; }
+.skel-q { height: 96px; border-radius: 18px; margin-top: 12px; }

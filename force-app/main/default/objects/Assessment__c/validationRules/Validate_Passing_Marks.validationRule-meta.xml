@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_Passing_Marks</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Passing_Marks__c)),
+    NOT(ISBLANK(Maximum_Marks__c)),
+    OR(
+        Passing_Marks__c &lt; 0,
+        Passing_Marks__c &gt; Maximum_Marks__c
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Passing_Marks__c</errorDisplayField>
+    <errorMessage>Passing Marks must be between zero and Maximum Marks.</errorMessage>
+</ValidationRule>

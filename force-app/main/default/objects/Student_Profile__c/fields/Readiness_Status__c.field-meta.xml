@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Readiness_Status__c</fullName>
+    <description>Classifies the student&apos;s placement readiness based on the overall readiness score.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    AND(
+        Assessment_Count__c = 0,
+        Verified_Skill_Count__c = 0
+    ),
+    &quot;Not Assessed&quot;,
+    IF(
+        Overall_Readiness_Score__c &gt;= 70,
+        &quot;Placement Ready&quot;,
+        IF(
+            Overall_Readiness_Score__c &gt;= 40,
+            &quot;Developing&quot;,
+            &quot;Not Ready&quot;
+        )
+    )
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Readiness Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

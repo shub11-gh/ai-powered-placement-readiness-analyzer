@@ -1,0 +1,345 @@
+/*
+ * Placement Readiness design system. Every portal screen imports it: @import 'c/portalTheme';
+ * Light by default; dark mode swaps the neutral colours (see the --prt-* values). Lime for good news,
+ * orange for attention, sky for neutral info, teal for every bar and chart.
+ */
+:host {
+    display: block;
+    /* Every colour that changes in dark mode reads a --prt-* value first. The portal sets those
+       on its host in dark mode, and they pass down to every screen inside it. */
+    --pr-ink: var(--prt-ink, #3f3f46);
+    /* Amber: buttons, the selected menu item, selected chips and dark labels. Text stays --pr-ink. */
+    --pr-brand: #d97706;
+    --pr-text: var(--prt-text, #17181a);
+    --pr-text-2: var(--prt-text-2, #3a3c41);
+    --pr-muted: var(--prt-muted, #6b6f76);
+    --pr-faint: var(--prt-faint, #a0a3a9);
+    --pr-line: var(--prt-line, #ecebee);
+    --pr-line-strong: var(--prt-line-strong, #d9dbe0);
+    --pr-page: var(--prt-page, #f4f5f7);
+    --pr-card: var(--prt-card, #ffffff);
+    --pr-field: var(--prt-field, #fafafb);
+    --pr-hover: var(--prt-hover, #f7f7f9);
+    --pr-track: var(--prt-track, #eef0f2);
+    --pr-track-2: var(--prt-track-2, #e6e6ea);
+    --pr-edge: var(--prt-edge, rgba(17, 24, 39, 0.07));
+    --pr-shadow: var(--prt-shadow, 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.06));
+    --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --pr-blue: #2f5bea;
+    --pr-soft: var(--prt-soft, #f4f4f6);
+    --pr-lime: #b6fa82;      --pr-lime-ink: #1d3d05;
+    /* "Attention" colour (name kept for compatibility): red, so it never looks like the amber buttons. */
+    --pr-orange: #e11d48;    --pr-orange-soft: var(--prt-orange-soft, #fff1f2);   --pr-orange-ink: var(--prt-orange-ink, #be123c);
+    --pr-sky: #7dd3fc;       --pr-sky-ink: #063a52;
+    --pr-teal: #14b8a6;      --pr-teal-mid: #5eead4;      --pr-teal-soft: var(--prt-teal-soft, #ccfbf1);   --pr-teal-ink: var(--prt-teal-ink, #0f766e);
+    --pr-violet-soft: var(--prt-violet-soft, #f2f2f4); --pr-violet-ink: var(--prt-violet-ink, #3f3f46);
+    --pr-pink-soft: var(--prt-pink-soft, #fde8f1);   --pr-pink-ink: var(--prt-pink-ink, #be185d);
+    /* Soft tints behind text */
+    --pr-tint-teal: var(--prt-tint-teal, #e9fbf7);
+    --pr-tint-sky: var(--prt-tint-sky, #e8f6fe);   --pr-tint-sky-ink: var(--prt-tint-sky-ink, #063a52);
+    --pr-tint-red: var(--prt-tint-red, #fff1ee);   --pr-tint-red-ink: var(--prt-tint-red-ink, #b42318);
+    --pr-tint-lime: var(--prt-tint-lime, #f3fde9); --pr-tint-lime-edge: var(--prt-tint-lime-edge, #d4f5b8);
+    /* Salesforce's own form fields follow the theme too (no value = their normal look). */
+    --slds-c-input-color-background: var(--prt-field);
+    --slds-c-input-color-background-focus: var(--prt-card);
+    --slds-c-input-color-border: var(--prt-line-strong);
+    --slds-c-input-text-color: var(--prt-text);
+    --slds-c-textarea-color-background: var(--prt-field);
+    --slds-c-textarea-color-border: var(--prt-line-strong);
+    --slds-c-textarea-text-color: var(--prt-text);
+    --pr-radius: 22px;
+    --pr-gap: 18px;
+    font-family: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--pr-text);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+/* Dark mode (charcoal), switched on by the sign-in screen or the portal adding "pr-dark" to itself.
+   Only neutral colours change: amber buttons, red warnings and the coloured cards stay the same.
+   Every screen inside picks these up. */
+:host(.pr-dark) {
+    --prt-page: #18181b;
+    --prt-card: #26262b;
+    --prt-field: #1f1f23;
+    --prt-hover: #2e2e34;
+    --prt-soft: #303036;
+    --prt-text: #f4f4f5;
+    --prt-text-2: #d4d4d8;
+    --prt-ink: #e4e4e7;
+    --prt-muted: #a1a1aa;
+    --prt-faint: #71717a;
+    --prt-line: #36363c;
+    --prt-line-strong: #4a4a52;
+    --prt-track: #3a3a40;
+    --prt-track-2: #46464d;
+    --prt-edge: rgba(255, 255, 255, 0.07);
+    --prt-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --prt-orange-soft: rgba(225, 29, 72, 0.16);   --prt-orange-ink: #fda4af;
+    --prt-teal-soft: rgba(20, 184, 166, 0.18);    --prt-teal-ink: #5eead4;
+    --prt-violet-soft: #303036;                   --prt-violet-ink: #e4e4e7;
+    --prt-pink-soft: rgba(236, 72, 153, 0.16);    --prt-pink-ink: #f9a8d4;
+    --prt-tint-teal: rgba(20, 184, 166, 0.14);
+    --prt-tint-sky: rgba(14, 165, 233, 0.16);     --prt-tint-sky-ink: #7dd3fc;
+    --prt-tint-red: rgba(225, 29, 72, 0.16);      --prt-tint-red-ink: #fda4af;
+    --prt-tint-lime: rgba(132, 204, 22, 0.14);    --prt-tint-lime-edge: rgba(132, 204, 22, 0.35);
+    color-scheme: dark;
+}
+
+/* Layout */
+.pr-page { display: flex; flex-direction: column; gap: var(--pr-gap); }
+.pr-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pr-gap); }
+.pr-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pr-gap); }
+.pr-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pr-gap); }
+.pr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--pr-gap); }
+.pr-head h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; margin: 0; }
+.pr-sub { color: var(--pr-muted); font-size: 13.5px; margin: 4px 0 0; }
+
+/* Cards */
+.pr-card {
+    background: var(--pr-card);
+    border-radius: var(--pr-radius);
+    padding: 22px 24px;
+    min-width: 0;
+    position: relative;
+    border: 1px solid var(--pr-edge);
+    box-shadow: var(--pr-shadow);
+    transition: transform 0.3s var(--pr-ease), box-shadow 0.3s var(--pr-ease);
+    animation: pr-rise 0.55s var(--pr-ease) both;
+}
+.pr-card.lift:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 18px 40px rgba(16, 24, 40, 0.1); }
+
+/* Staggered entrance for rows of cards */
+.pr-grid-4 > :nth-child(2), .pr-grid-3 > :nth-child(2), .pr-grid-2 > :nth-child(2) { animation-delay: 0.06s; }
+.pr-grid-4 > :nth-child(3), .pr-grid-3 > :nth-child(3) { animation-delay: 0.12s; }
+.pr-grid-4 > :nth-child(4) { animation-delay: 0.18s; }
+
+/* Bold colour cards for the key numbers */
+/* Dashboard cards: green, pink, cyan, plum; each fades from light (top left) to deep (bottom right). */
+.pr-card.fill-violet { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; border-color: transparent; }
+.pr-card.fill-rose { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; border-color: transparent; }
+.pr-card.fill-sky { background: linear-gradient(135deg, #06b6d4, #0e7490); color: #fff; border-color: transparent; }
+.pr-card.fill-amber { background: linear-gradient(135deg, #a21caf, #701a75); color: #fff; border-color: transparent; }
+.fill-violet .pr-note-line, .fill-violet .pr-card-desc, .fill-violet .pr-label, .fill-violet .pr-big small,
+.fill-rose .pr-note-line, .fill-rose .pr-card-desc, .fill-rose .pr-label, .fill-rose .pr-big small,
+.fill-sky .pr-note-line, .fill-sky .pr-card-desc, .fill-sky .pr-label, .fill-sky .pr-big small,
+.fill-amber .pr-note-line, .fill-amber .pr-card-desc, .fill-amber .pr-label, .fill-amber .pr-big small { color: rgba(255, 255, 255, 0.88); }
+.fill-violet .pr-circ, .fill-rose .pr-circ, .fill-sky .pr-circ, .fill-amber .pr-circ {
+    background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.35); --slds-c-icon-color-foreground-default: #fff;
+}
+.fill-violet .pr-circ:hover, .fill-rose .pr-circ:hover, .fill-sky .pr-circ:hover, .fill-amber .pr-circ:hover {
+    background: #fff; --slds-c-icon-color-foreground-default: #3f3f46;
+}
+.pr-card.fill-violet .pr-pill, .pr-card.fill-rose .pr-pill, .pr-card.fill-sky .pr-pill, .pr-card.fill-amber .pr-pill {
+    background: #fff; color: #3f3f46;
+}
+/* On the gradient cards the ring is cut out as a see-through donut, so the gradient shows in its centre. */
+.fill-violet .pr-ring, .fill-rose .pr-ring, .fill-sky .pr-ring, .fill-amber .pr-ring {
+    position: relative; background: none; --pr-ring-w: 10px;
+}
+.fill-violet .pr-ring.md, .fill-rose .pr-ring.md, .fill-sky .pr-ring.md, .fill-amber .pr-ring.md { --pr-ring-w: 8px; }
+.fill-violet .pr-ring.sm, .fill-rose .pr-ring.sm, .fill-sky .pr-ring.sm, .fill-amber .pr-ring.sm { --pr-ring-w: 5px; }
+.fill-violet .pr-ring::before, .fill-rose .pr-ring::before, .fill-sky .pr-ring::before, .fill-amber .pr-ring::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255, 255, 255, 0.28) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--pr-ring-w)), #000 calc(100% - var(--pr-ring-w) + 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--pr-ring-w)), #000 calc(100% - var(--pr-ring-w) + 1px));
+}
+.fill-violet .pr-ring > span, .fill-rose .pr-ring > span, .fill-sky .pr-ring > span, .fill-amber .pr-ring > span {
+    position: relative; background: transparent;
+}
+.fill-violet .pr-striped, .fill-rose .pr-striped, .fill-sky .pr-striped, .fill-amber .pr-striped { background: rgba(255, 255, 255, 0.3); }
+.fill-violet .pr-striped > div, .fill-rose .pr-striped > div, .fill-sky .pr-striped > div, .fill-amber .pr-striped > div { background: #fff; }
+
+/* Ring size used inside the number cards */
+.pr-ring.md { width: 72px; height: 72px; }
+.pr-ring.md > span { width: 56px; height: 56px; font-size: 15px; }
+
+/* Card headings: title on the left, round button on the right */
+.pr-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.pr-card-title { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; margin: 0; }
+.pr-card-desc { color: var(--pr-muted); font-size: 13px; margin: 3px 0 0; }
+
+/* Big numbers */
+.pr-big { font-size: 44px; font-weight: 600; letter-spacing: -1.5px; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
+.pr-big small { font-size: 15px; color: var(--pr-muted); letter-spacing: 0; margin-left: 3px; }
+.pr-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.pr-note-line { color: var(--pr-muted); font-size: 13px; font-weight: 500; margin: 14px 0 0; }
+.pr-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 6px; }
+
+/* Pills */
+.pr-pill {
+    display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 6px; white-space: nowrap;
+    border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 600;
+    background: var(--pr-soft); color: var(--pr-muted);
+}
+.pr-pill.lime { background: var(--pr-lime); color: var(--pr-lime-ink); }
+.pr-pill.orange { background: var(--pr-orange); color: #fff; }
+.pr-pill.sky { background: var(--pr-sky); color: var(--pr-sky-ink); }
+.pr-pill.dark { background: var(--pr-brand); color: #fff; }
+.pr-pill.teal { background: var(--pr-teal-soft); color: var(--pr-teal-ink); }
+.pr-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* Round icon button (the arrow on cards) */
+.pr-circ {
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--pr-line);
+    background: var(--pr-card); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    --slds-c-icon-color-foreground-default: var(--pr-ink);
+}
+.pr-circ:hover { background: var(--pr-brand); --slds-c-icon-color-foreground-default: #fff; }
+
+/* Buttons */
+.pr-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    border: 1px solid var(--pr-brand); background: var(--pr-brand); color: #fff; border-radius: 14px;
+    padding: 10px 18px; font-size: 14px; font-weight: 500; font-family: inherit;
+    transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    --slds-c-icon-color-foreground-default: #fff;
+}
+.pr-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+.pr-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+.pr-btn.ghost { background: var(--pr-card); color: var(--pr-brand); border-color: var(--pr-line); --slds-c-icon-color-foreground-default: var(--pr-brand); }
+.pr-btn.ghost:hover { background: var(--pr-soft); opacity: 1; }
+.pr-btn.small { padding: 7px 13px; font-size: 13px; border-radius: 11px; }
+.pr-btn.block { width: 100%; padding: 13px; }
+
+/* Filter chips */
+.pr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pr-chip {
+    border: 1px solid var(--pr-line); border-radius: 999px; padding: 7px 14px; font-size: 13px; background: var(--pr-card);
+    cursor: pointer; color: var(--pr-text); font-family: inherit; transition: background 0.15s ease, color 0.15s ease;
+}
+.pr-chip:hover:not(.on) { background: var(--pr-soft); }
+.pr-chip.on { background: var(--pr-brand); color: #fff; border-color: var(--pr-brand); }
+
+/* Bars (always teal when on target, orange when short) */
+.pr-bar { position: relative; height: 10px; background: var(--pr-track); border-radius: 6px; }
+.pr-bar-fill { height: 100%; border-radius: 6px; background: var(--pr-teal); transform-origin: left center; animation: pr-grow 0.9s var(--pr-ease) 0.15s both; }
+.pr-bar-fill.short { background: var(--pr-orange); }
+.pr-bar-fill.none { background: transparent; }
+.pr-bar-mark { position: absolute; top: -4px; width: 3px; height: 18px; border-radius: 2px; background: var(--pr-ink); }
+.pr-striped {
+    flex: 1; height: 14px; border-radius: 8px; overflow: hidden;
+    background: repeating-linear-gradient(-45deg, var(--pr-track) 0 6px, var(--pr-track-2) 6px 8px);
+}
+.pr-striped > div { height: 100%; border-radius: 8px; background: var(--pr-teal); transform-origin: left center; animation: pr-grow 0.9s var(--pr-ease) 0.15s both; }
+
+/* Progress ring (set --p to a number 0-100) */
+.pr-ring {
+    --p: 0; width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(var(--pr-teal) calc(var(--p) * 1%), var(--pr-track) 0);
+    display: flex; align-items: center; justify-content: center;
+}
+.pr-ring > span {
+    width: 76px; height: 76px; border-radius: 50%; background: var(--pr-ring-hole, var(--pr-card));
+    display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 500;
+}
+.pr-ring.sm { width: 48px; height: 48px; }
+.pr-ring.sm > span { width: 38px; height: 38px; font-size: 13px; }
+
+/* Pastel tiles */
+.pr-tile { border-radius: 18px; padding: 16px 18px; }
+.pr-tile.orange { background: var(--pr-orange-soft); }
+.pr-tile.violet { background: var(--pr-violet-soft); }
+.pr-tile.pink { background: var(--pr-pink-soft); }
+.pr-tile.teal { background: var(--pr-tint-teal); }
+.pr-tile.sky { background: var(--pr-tint-sky); }
+
+/* Avatars */
+.pr-avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; color: #fff; font-weight: 600; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffd7c7, #fb6d39);
+}
+.pr-avatar.sm { width: 38px; height: 38px; font-size: 13px; }
+.pr-avatar.c1 { background: linear-gradient(135deg, #fde68a, #f59e0b); }
+.pr-avatar.c2 { background: linear-gradient(135deg, #bae6fd, #0284c7); }
+.pr-avatar.c3 { background: linear-gradient(135deg, #ffd7c7, #fb6d39); }
+.pr-avatar.c4 { background: linear-gradient(135deg, #6b7280, #111827); }
+.pr-avatar.c5 { background: linear-gradient(135deg, #bbf7d0, #16a34a); }
+
+/* Text helpers */
+.pr-muted { color: var(--pr-muted); }
+.pr-small { font-size: 12.5px; }
+.pr-empty { color: var(--pr-muted); font-size: 13.5px; padding: 14px 0; margin: 0; }
+.pr-error { background: var(--pr-tint-red); color: var(--pr-tint-red-ink); border-radius: 16px; padding: 14px 18px; font-size: 13.5px; }
+.pr-info { background: var(--pr-soft); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: var(--pr-muted); }
+
+/* Lists of rows */
+.pr-rows > * { border-bottom: 1px dashed var(--pr-line); }
+.pr-rows > *:last-child { border-bottom: none; }
+
+/* Motion */
+@keyframes pr-rise { from { opacity: 0; transform: translateY(12px) scale(0.99); } to { opacity: 1; transform: none; } }
+@keyframes pr-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .pr-card, .pr-bar-fill, .pr-striped > div { animation: none; }
+    .pr-card, .pr-btn, .pr-circ { transition: none; }
+}
+
+@media (max-width: 70rem) {
+    .pr-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pr-grid-3, .pr-grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 56rem) {
+    .pr-card { padding: 18px; }
+    .pr-card-head { flex-wrap: wrap; }
+    .pr-page { gap: 14px; }
+    .pr-grid-2, .pr-grid-3, .pr-grid-4 { gap: 14px; }
+}
+@media (max-width: 40rem) {
+    .pr-grid-4 { grid-template-columns: 1fr; }
+    .pr-head { flex-direction: column; align-items: flex-start; }
+    .pr-head h1 { font-size: 21px; }
+    .pr-big { font-size: 38px; }
+    .pr-card { border-radius: 18px; }
+    .pr-btn { min-height: 42px; }
+}
+
+/* Tables */
+.pr-table-wrap { overflow-x: auto; }
+.pr-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+.pr-table th {
+    text-align: left; font-weight: 500; color: var(--pr-muted); font-size: 12.5px;
+    padding: 10px 12px; border-bottom: 1px solid var(--pr-line); white-space: nowrap;
+}
+.pr-table td { padding: 12px; border-bottom: 1px dashed var(--pr-line); vertical-align: middle; }
+.pr-table tbody tr { transition: background 0.15s ease; }
+.pr-table tbody tr:hover td { background: var(--pr-hover); }
+.pr-table tbody tr:last-child td { border-bottom: none; }
+.pr-num { text-align: right; font-variant-numeric: tabular-nums; }
+.pr-link {
+    border: none; background: none; padding: 0; cursor: pointer; font-family: inherit;
+    color: var(--pr-text); font-weight: 500; font-size: inherit; text-align: left;
+}
+.pr-link:hover { color: var(--pr-teal-ink); text-decoration: underline; }
+.pr-label { font-size: 12.5px; color: var(--pr-muted); margin: 0; }
+/* Our own label above Salesforce form fields (their built-in labels ignore dark mode). */
+.pr-field-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--pr-text-2); margin: 0 0 6px; }
+
+/* Loading placeholders: grey shapes in the layout of the page, with a soft shimmer. */
+.pr-skel {
+    display: block; height: 12px; border-radius: 8px; margin: 0 0 12px;
+    background: linear-gradient(90deg, var(--pr-track-2) 0%, var(--pr-soft) 50%, var(--pr-track-2) 100%);
+    background-size: 200% 100%; animation: pr-shimmer 1.3s ease-in-out infinite;
+}
+.pr-skel.w30 { width: 30%; } .pr-skel.w40 { width: 40%; } .pr-skel.w60 { width: 60%; } .pr-skel.w80 { width: 80%; }
+.pr-skel.big { height: 36px; width: 45%; margin: 14px 0 16px; border-radius: 10px; }
+.pr-skel.row { height: 44px; border-radius: 12px; margin-bottom: 10px; }
+.pr-skel-card { min-height: 150px; }
+@keyframes pr-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .pr-skel { animation: none; } }
+
+/* Working on something (saving, submitting, AI reading a file): a thin amber bar that sweeps across. */
+.pr-progress { position: relative; display: block; height: 4px; border-radius: 4px; overflow: hidden; background: var(--pr-track); }
+.pr-progress::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; border-radius: 4px;
+    background: var(--pr-brand); animation: pr-sweep 1.1s ease-in-out infinite;
+}
+@keyframes pr-sweep { from { left: -40%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pr-progress::after { animation: none; left: 0; width: 100%; opacity: 0.5; } }
+
+/* Refreshing what's already on screen: the refresh button's own arrow turns. */
+.pr-circ.spinning lightning-icon { animation: pr-turn 0.9s linear infinite; }
+@keyframes pr-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pr-circ.spinning lightning-icon { animation: none; } }

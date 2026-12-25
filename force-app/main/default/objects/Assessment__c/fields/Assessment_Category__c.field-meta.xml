@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assessment_Category__c</fullName>
+    <description>Category of assessment used to evaluate the student&apos;s placement-related skills.</description>
+    <inlineHelpText>Select the category that best describes this assessment.</inlineHelpText>
+    <label>Assessment Category</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Programming</fullName>
+                <default>false</default>
+                <label>Programming</label>
+            </value>
+            <value>
+                <fullName>Data Structures and Algorithms</fullName>
+                <default>false</default>
+                <label>Data Structures and Algorithms</label>
+            </value>
+            <value>
+                <fullName>DBMS and SQL</fullName>
+                <default>false</default>
+                <label>DBMS and SQL</label>
+            </value>
+            <value>
+                <fullName>Aptitude</fullName>
+                <default>false</default>
+                <label>Aptitude</label>
+            </value>
+            <value>
+                <fullName>Communication</fullName>
+                <default>false</default>
+                <label>Communication</label>
+            </value>
+            <value>
+                <fullName>Technical Fundamentals</fullName>
+                <default>false</default>
+                <label>Technical Fundamentals</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

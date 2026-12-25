@@ -1,0 +1,75 @@
+<template>
+    <article class="pr-card plan">
+        <div class="pr-card-head">
+            <div class="head-main">
+                <template lwc:if={isFull}>
+                    <div class="intro-icon"><lightning-icon icon-name="utility:task" size="small"></lightning-icon></div>
+                </template>
+                <div>
+                    <h2 class="pr-card-title">{title}</h2>
+                    <p class="pr-card-desc">{subtitle}</p>
+                </div>
+            </div>
+            <button class={refreshClass} title="Update the plan from your latest scores" onclick={handleRefresh} disabled={isBusy}>
+                <lightning-icon icon-name="utility:refresh" size="x-small"></lightning-icon>
+            </button>
+        </div>
+
+        <template lwc:if={showSkeleton}><div aria-busy="true" aria-label="Loading"><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div></template>
+        <template lwc:if={errorMessage}>
+            <p class="pr-error">{errorMessage}</p>
+        </template>
+
+        <template lwc:if={hasItems}>
+            <div class="pr-chips" role="group" aria-label="Filter tasks">
+                <template for:each={filters} for:item="f">
+                    <button key={f.value} class={f.className} data-value={f.value} onclick={handleFilter}>{f.label}</button>
+                </template>
+            </div>
+
+            <template for:each={weeks} for:item="week">
+                <div key={week.week} class="week">
+                    <template lwc:if={isFull}><p class="week-label">{week.label}</p></template>
+                    <template for:each={week.items} for:item="item">
+                        <div key={item.itemId} class={item.rowClass}>
+                            <input type="checkbox" class="check" data-id={item.itemId} checked={item.isDone}
+                                onchange={handleToggle} aria-label="Mark as done" disabled={isBusy} />
+                            <div class="body">
+                                <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>
+                                <p class="meta">{item.meta}</p>
+                                <template lwc:if={isFull}><p class="reason">{item.reason}</p></template>
+                            </div>
+                            <div class="side">
+                                <span class={item.statusClass}>{item.statusLabel}</span>
+                                <template lwc:if={isFull}>
+                                    <template lwc:if={item.canStart}>
+                                        <button class="pr-btn ghost small" data-id={item.itemId} onclick={handleStart} disabled={isBusy}>Start</button>
+                                    </template>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <template lwc:if={showFilteredEmpty}>
+                <p class="pr-empty">No tasks here.</p>
+            </template>
+
+            <div class="progress">
+                <div class="pr-striped"><div style={progressStyle}></div></div>
+                <span>{progressLabel}</span>
+            </div>
+
+            <template lwc:if={compact}>
+                <button class="pr-btn block" onclick={handleViewAll}>View all tasks</button>
+            </template>
+            <template lwc:else>
+                <p class="pr-info hint">Finishing a task doesn't change your score by itself. Take the matching test or ask your mentor to verify the skill.</p>
+            </template>
+        </template>
+
+        <template lwc:if={showEmpty}>
+            <p class="pr-empty">No tasks yet. Take a test or complete your profile, then press the refresh button.</p>
+        </template>
+    </article>
+</template>

@@ -1,0 +1,67 @@
+@import 'c/portalTheme';
+
+.intro { display: flex; align-items: center; gap: 16px; }
+.intro-icon {
+    width: 48px; height: 48px; border-radius: 14px; background: var(--pr-teal-soft); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; --slds-c-icon-color-foreground-default: var(--pr-teal-ink);
+}
+.intro-text { flex: 1; }
+.student-name { font-weight: 600; }
+
+/* Band distribution */
+.band-bar { display: flex; height: 40px; border-radius: 14px; overflow: hidden; background: var(--pr-track); gap: 3px; }
+.band-segment {
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; min-width: 34px;
+    transform-origin: left center; animation: pr-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.band-segment.ready { background: var(--pr-teal); color: #fff; }
+.band-segment.almost { background: var(--pr-teal-mid); color: var(--pr-teal-ink); }
+.band-segment.developing { background: #fdba74; color: #7c2d12; }
+.band-segment.improvement { background: var(--pr-orange); color: #fff; }
+.band-segment.neutral { background: #d4d6db; color: #44474d; }
+.band-segment.foundation { background: var(--pr-sky); color: var(--pr-sky-ink); }
+.band-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--pr-muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; }
+.legend-dot { width: 11px; height: 11px; border-radius: 4px; display: inline-block; }
+.legend-dot.ready { background: var(--pr-teal); }
+.legend-dot.almost { background: var(--pr-teal-mid); }
+.legend-dot.developing { background: #fdba74; }
+.legend-dot.foundation { background: var(--pr-sky); }
+.legend-dot.improvement { background: var(--pr-orange); }
+.legend-dot.neutral { background: #d4d6db; }
+
+/* Heatmap */
+.heatmap td.heat { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 10px; border-bottom: 3px solid var(--pr-card); }
+.heatmap th { text-align: center; }
+.heatmap th:first-child, .heatmap td:first-child { text-align: left; }
+.heat.high { background: var(--pr-teal-soft); color: var(--pr-teal-ink); }
+.heat.mid { background: var(--pr-tint-sky); color: var(--pr-tint-sky-ink); }
+.heat.low { background: var(--pr-orange-soft); color: var(--pr-orange-ink); }
+.heat.critical { background: var(--pr-tint-red); color: var(--pr-tint-red-ink); }
+.heat.none { color: var(--pr-faint); }
+/* The heatmap is for reading, not clicking, so rows do not highlight on hover. */
+.heatmap tbody tr:hover td { background: transparent; }
+.heatmap tbody tr:hover td.heat.high { background: var(--pr-teal-soft); }
+.heatmap tbody tr:hover td.heat.mid { background: var(--pr-tint-sky); }
+.heatmap tbody tr:hover td.heat.low { background: var(--pr-orange-soft); }
+.heatmap tbody tr:hover td.heat.critical { background: var(--pr-tint-red); }
+
+/* Filters */
+.filter-section { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+
+.status-badge { display: inline-block; text-align: center; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--pr-soft); color: var(--pr-muted); }
+.status-badge.ready { background: var(--pr-lime); color: var(--pr-lime-ink); }
+.status-badge.almost { background: var(--pr-sky); color: var(--pr-sky-ink); }
+.status-badge.developing { background: #fdba74; color: #7c2d12; }
+.status-badge.foundation { background: var(--pr-teal-soft); color: var(--pr-teal-ink); }
+.status-badge.improvement { background: var(--pr-orange); color: #fff; }
+
+@media (max-width: 48rem) { .filter-section { grid-template-columns: 1fr; } }
+@media (max-width: 40rem) { .filter-section > :first-child { grid-column: auto; } }
+@media (prefers-reduced-motion: reduce) { .band-segment { animation: none; } }
+
+.export { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media print {
+    .export, .filter-section, .pr-circ { display: none !important; }
+    .pr-card { box-shadow: none; break-inside: avoid; }
+}

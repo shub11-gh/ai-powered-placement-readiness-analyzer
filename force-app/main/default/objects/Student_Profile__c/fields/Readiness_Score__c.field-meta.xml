@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Readiness_Score__c</fullName>
+    <description>Role-specific readiness (0-100) from ReadinessScoringService. Replaces the Overall_Readiness_Score__c formula.</description>
+    <label>Readiness Score</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

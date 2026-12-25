@@ -1,0 +1,46 @@
+<template>
+    <section class="pr-card">
+        <div class="pr-card-head">
+            <div>
+                <h2 class="pr-card-title">{heading}</h2>
+                <p class="pr-card-desc">{intro}</p>
+            </div>
+            <button class="pr-circ" title="Refresh" onclick={load}><lightning-icon icon-name="utility:refresh" size="x-small"></lightning-icon></button>
+        </div>
+
+        <div class="tools">
+            <lightning-input type="search" label="Search" variant="label-hidden" placeholder="Search by name, role or mentor"
+                value={searchText} onchange={handleSearch} class="search"></lightning-input>
+            <span class="pr-pill dark">{countLabel}</span>
+        </div>
+        <div class="pr-chips" role="group" aria-label="Filter by band">
+            <template for:each={bandOptions} for:item="b">
+                <button key={b.value} class={b.className} data-band={b.value} onclick={handleBand}>{b.label}</button>
+            </template>
+        </div>
+
+        <template lwc:if={isLoading}>
+            <div aria-busy="true" aria-label="Loading"><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div>
+        </template>
+        <template lwc:if={errorMessage}>
+            <p class="pr-error">{errorMessage}</p>
+        </template>
+
+        <template lwc:if={hasRows}>
+            <template for:each={rows} for:item="s">
+                <div key={s.studentId} class="srow" data-id={s.studentId} onclick={handleOpen}>
+                    <div class={s.avatarClass}>{s.initials}</div>
+                    <div class="sname"><p>{s.name}</p></div>
+                    <span class="role">{s.role}</span>
+                    <div class="pr-ring sm" style={s.ringStyle}><span>{s.scoreLabel}</span></div>
+                    <span class={s.bandClass}>{s.band}</span>
+                    <template lwc:if={showMentorColumn}><span class="mentor">{s.mentorLabel}</span></template>
+                    <span class="pr-circ chev"><lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon></span>
+                </div>
+            </template>
+        </template>
+        <template lwc:if={showEmpty}>
+            <p class="pr-empty">{emptyMessage}</p>
+        </template>
+    </section>
+</template>

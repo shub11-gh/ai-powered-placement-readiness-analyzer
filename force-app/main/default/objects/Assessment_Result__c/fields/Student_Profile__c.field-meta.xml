@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Student_Profile__c</fullName>
+    <description>Student whose performance is recorded in this assessment.</description>
+    <label>Student Profile</label>
+    <referenceTo>Student_Profile__c</referenceTo>
+    <relationshipLabel>Assessment Results</relationshipLabel>
+    <relationshipName>Assessment_Results</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

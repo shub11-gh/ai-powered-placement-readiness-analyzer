@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assessment_Count__c</fullName>
+    <description>Total number of assessment results recorded for the student.</description>
+    <label>Assessment Count</label>
+    <summaryForeignKey>Assessment_Result__c.Student_Profile__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Foundations_Target_Level</fullName>
+        <categories>Placement Readiness</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Foundations target level</shortDescription>
+        <value>65</value>
+    </labels>
+</CustomLabels>
