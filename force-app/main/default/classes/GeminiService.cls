@@ -20,20 +20,6 @@ public with sharing class GeminiService {
         return call(prompt);
     }
 
-    /**
-     * Sends a PDF (base64) together with an instruction, using the Interactions API
-     * "document" input. Used for resume analysis.
-     */
-    public static String generateFromDocument(String prompt, String base64Pdf) {
-        if (String.isBlank(prompt) || String.isBlank(base64Pdf)) {
-            throw new CalloutException('Prompt and document are required.');
-        }
-        return call(new List<Object>{
-            new Map<String, Object>{ 'type' => 'text', 'text' => prompt },
-            new Map<String, Object>{ 'type' => 'document', 'data' => base64Pdf, 'mime_type' => 'application/pdf' }
-        });
-    }
-
     private static String call(Object input) {
 
         HttpResponse response = sendRequest(PRIMARY_MODEL, input);

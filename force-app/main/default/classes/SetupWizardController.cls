@@ -77,6 +77,7 @@ public without sharing class SetupWizardController {
         @AuraEnabled public String category { get; set; }
         @AuraEnabled public String level { get; set; }
         @AuraEnabled public String status { get; set; }
+        @AuraEnabled public String notes { get; set; }
         @AuraEnabled public Boolean canRemove { get; set; }
     }
 
@@ -147,6 +148,18 @@ public without sharing class SetupWizardController {
     public static Setup saveAcademic(Decimal graduationYear, Decimal cgpa, Decimal backlogs,
                                      String personalEmail, String linkedin) {
         Student_Profile__c p = load(ownId());
+        Student_Profile__c u = progress(p, 3);
+        applyAcademic(p, u, graduationYear, cgpa, backlogs, personalEmail, linkedin);
+        update as system u;
+        return getSetup();
+    }
+
+    /**
+     * Checks the academic details and copies them to the update. Shared with the profile page.
+     * A changed CGPA goes back to the mentor to be checked again.
+     */
+    public static void applyAcademic(Student_Profile__c p, Student_Profile__c u, Decimal graduationYear, Decimal cgpa,
+                                     Decimal backlogs, String personalEmail, String linkedin) {
         List<String> problems = new List<String>();
         Integer thisYear = Date.today().year();
         if (graduationYear == null || graduationYear.scale() > 0
@@ -170,14 +183,16 @@ public without sharing class SetupWizardController {
         if (!problems.isEmpty()) {
             throw new AuraHandledException(String.join(problems, ' '));
         }
-        Student_Profile__c u = progress(p, 3);
+        Decimal rounded = cgpa == null ? null : cgpa.setScale(2, RoundingMode.HALF_UP);
+        if (p.CGPA__c != rounded) {
+            u.CGPA_Status__c = null;
+            u.CGPA_Notes__c = null;
+        }
         u.Graduation_Year__c = graduationYear;
-        u.CGPA__c = cgpa == null ? null : cgpa.setScale(2, RoundingMode.HALF_UP);
+        u.CGPA__c = rounded;
         u.Active_Backlogs__c = backlogs == null ? 0 : backlogs;
         u.Personal_Email__c = email;
         u.LinkedIn_URL__c = link;
-        update as system u;
-        return getSetup();
     }
 
     @AuraEnabled
@@ -311,14 +326,30 @@ public without sharing class SetupWizardController {
 
     @AuraEnabled
     public static Setup saveGithub(String username) {
+        Student_Profile__c u = progress(load(ownId()), 6);
+        u.GitHub_URL__c = githubUrl(username);
+        update as system u;
+        return getSetup();
+    }
+
+    /** The full GitHub address for a username or link; null when empty. Shared with the profile page. */
+    public static String githubUrl(String username) {
         String user = githubUser(username);
         if (String.isNotBlank(username) && user == null) {
             throw new AuraHandledException('Enter your GitHub username (letters, numbers and hyphens), or leave it empty.');
         }
-        Student_Profile__c u = progress(load(ownId()), 6);
-        u.GitHub_URL__c = user == null ? null : 'https://github.com/' + user;
-        update as system u;
-        return getSetup();
+        return user == null ? null : 'https://github.com/' + user;
+    }
+
+    /** Roles a student can prepare for. */
+    public static List<String> targetRoles() {
+        List<String> roles = new List<String>();
+        for (Schema.PicklistEntry e : Student_Profile__c.Target_Job_Role__c.getDescribe().getPicklistValues()) {
+            if (e.isActive() && e.getValue() != 'Not Decided') {
+                roles.add(e.getValue());
+            }
+        }
+        return roles;
     }
 
     /** The active tests, so the last step can show what the readiness tests are. */
@@ -361,13 +392,7 @@ public without sharing class SetupWizardController {
 
     @AuraEnabled
     public static Setup finishPlacement(String targetRole) {
-        Set<String> allowed = new Set<String>();
-        for (Schema.PicklistEntry e : Student_Profile__c.Target_Job_Role__c.getDescribe().getPicklistValues()) {
-            if (e.isActive() && e.getValue() != 'Not Decided') {
-                allowed.add(e.getValue());
-            }
-        }
-        if (!allowed.contains(targetRole)) {
+        if (!targetRoles().contains(targetRole)) {
             throw new AuraHandledException('Choose your target role.');
         }
         Student_Profile__c p = load(ownId());
@@ -465,7 +490,8 @@ public without sharing class SetupWizardController {
 
     private static List<SkillRow> skillRows(Id sid) {
         List<SkillRow> rows = new List<SkillRow>();
-        for (Skill__c sk : [SELECT Id, Skill_Name__c, Skill_Category__c, Skill_Level__c, Evidence_Status__c
+        for (Skill__c sk : [SELECT Id, Skill_Name__c, Skill_Category__c, Skill_Level__c, Evidence_Status__c,
+                                   Verification_Notes__c
                             FROM Skill__c WHERE Student_Profile__c = :sid ORDER BY Skill_Name__c]) {
             SkillRow r = new SkillRow();
             r.skillId = sk.Id;
@@ -473,6 +499,8 @@ public without sharing class SetupWizardController {
             r.category = sk.Skill_Category__c;
             r.level = sk.Skill_Level__c;
             r.status = sk.Evidence_Status__c;
+            // Only a refusal needs explaining to the student.
+            r.notes = sk.Evidence_Status__c == 'Rejected' ? sk.Verification_Notes__c : null;
             r.canRemove = canRemove(sk.Evidence_Status__c);
             rows.add(r);
         }

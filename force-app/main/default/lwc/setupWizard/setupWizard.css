@@ -48,7 +48,7 @@ h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.4px; margin: 0 0 8px;
     width: 100%; box-sizing: border-box; border: 1px solid var(--pr-line-strong); border-radius: 12px; padding: 11px 14px;
     font-size: 14px; font-family: inherit; background: var(--pr-field); color: var(--pr-text); min-height: 44px;
 }
-.in:focus { outline: none; border-color: var(--pr-ink); box-shadow: 0 0 0 3px rgba(63, 63, 70, 0.08); background: var(--pr-card); }
+.in:focus { outline: none; border-color: var(--pr-brand); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); background: var(--pr-card); }
 .in.ro { color: var(--pr-muted); background: var(--pr-soft); }
 
 /* Track cards */

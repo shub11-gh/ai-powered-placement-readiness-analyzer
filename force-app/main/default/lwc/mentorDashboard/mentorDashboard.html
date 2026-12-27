@@ -27,8 +27,8 @@
                     <article class="pr-card lift fill-sky">
                         <div class="pr-card-head"><h2 class="pr-card-title">To verify</h2>
                             <button class="pr-circ" title="Verify evidence" data-page="m-verify" onclick={handleGo}><lightning-icon icon-name="utility:forward" size="x-small"></lightning-icon></button></div>
-                        <div class="pr-stack"><p class="pr-big">{queueCount}</p><span class="pr-pill dark">Skills, achievements</span></div>
-                        <p class="pr-note-line">They count fully once you verify them.</p>
+                        <div class="pr-stack"><p class="pr-big">{queueCount}</p><span class="pr-pill dark">Evidence, CGPA</span></div>
+                        <p class="pr-note-line">Skills and achievements count fully once verified.</p>
                     </article>
                     <article class="pr-card lift fill-amber">
                         <div class="pr-card-head"><h2 class="pr-card-title">Plans to review</h2>
@@ -82,7 +82,7 @@
                     <div class="pr-card-head">
                         <div>
                             <h2 class="pr-card-title">Verify evidence</h2>
-                            <p class="pr-card-desc">Open the link, then verify or reject. Skills and achievements count fully only after you verify them.</p>
+                            <p class="pr-card-desc">Check each item, then verify or reject it. When you reject something, the student sees your reason and can correct it.</p>
                         </div>
                     </div>
                     <template lwc:if={hasQueue}>
@@ -96,14 +96,25 @@
                                         <a href={q.evidenceUrl} target="_blank" rel="noopener noreferrer">Open evidence</a>
                                     </template>
                                 </div>
-                                <div class="ev-actions">
+                                <template lwc:if={q.rejecting}>
+                                    <div class="reject">
+                                        <p class="pr-field-label">Reason for the student</p>
+                                        <input class="reason" aria-label="Reason for the student" type="text" maxlength="255" value={rejectReason}
+                                            placeholder="For example: the link does not open" oninput={handleReason}>
+                                        <div class="ev-actions">
+                                            <button class="pr-btn ghost small" onclick={handleCancelReject} disabled={isBusy}>Cancel</button>
+                                            <button class="pr-btn small" data-id={q.recordId} data-decision="reject" onclick={handleVerify} disabled={reasonMissing}>Reject</button>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template lwc:else><div class="ev-actions">
                                     <template lwc:if={q.isSkill}>
                                         <lightning-input type="number" label="Proficiency" variant="label-hidden" placeholder="0-100" min="0" max="100"
                                             value={q.proficiencyValue} data-id={q.recordId} onchange={handleProficiency} class="prof"></lightning-input>
                                     </template>
-                                    <button class="pr-btn small" data-id={q.recordId} data-kind={q.kind} data-decision="approve" onclick={handleVerify} disabled={isBusy}>Verify</button>
-                                    <button class="pr-btn ghost small" data-id={q.recordId} data-kind={q.kind} data-decision="reject" onclick={handleVerify} disabled={isBusy}>Reject</button>
-                                </div>
+                                    <button class="pr-btn small" data-id={q.recordId} data-decision="approve" onclick={handleVerify} disabled={isBusy}>Verify</button>
+                                    <button class="pr-btn ghost small" data-id={q.recordId} onclick={handleAskReject} disabled={isBusy}>Reject</button>
+                                </div></template>
                             </div>
                         </template>
                     </template>

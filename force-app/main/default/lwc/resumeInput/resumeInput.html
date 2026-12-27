@@ -1,0 +1,38 @@
+<template>
+    <template lwc:if={isPick}>
+        <div class="row">
+            <div class="icon"><lightning-icon icon-name="utility:upload" size="small"></lightning-icon></div>
+            <div class="grow">
+                <p class="title">{heading}</p>
+                <p class="hint">Up to 4 MB. The file stays on your device; you check the text before it goes to the AI.</p>
+            </div>
+            <input type="file" class="file" accept=".pdf" aria-label="Resume PDF" tabindex="-1" onchange={handleFile}>
+            <div class="buttons">
+                <button class="pr-btn ghost small" onclick={handlePasteInstead} disabled={isBusy}>Paste text</button>
+                <button class="pr-btn small" onclick={handleChoose} disabled={isBusy}>{chooseLabel}</button>
+            </div>
+        </div>
+    </template>
+
+    <template lwc:if={errorMessage}><p class="pr-error">{errorMessage}</p></template>
+
+    <template lwc:if={isPaste}>
+        <label class="pr-field-label" for="paste">Resume text</label>
+        <textarea id="paste" class="text" rows="10" maxlength="20000" oninput={handleText}
+            placeholder="Paste your skills, projects, internships and certifications"></textarea>
+        <div class="buttons end">
+            <button class="pr-btn ghost small" onclick={handleBack} disabled={isBusy}>Back</button>
+            <button class="pr-btn small" onclick={clean} disabled={cannotContinue}>{cleanLabel}</button>
+        </div>
+    </template>
+
+    <template lwc:if={isCheck}>
+        <p class="title">Check what the AI will read</p>
+        <p class="hint">Your name, USN, email, phone, links and address lines were taken out where they were found. Delete anything else you don't want to share.</p>
+        <textarea class="text" rows="12" maxlength="20000" oninput={handleText} aria-label="Text the AI will read"></textarea>
+        <div class="buttons end">
+            <button class="pr-btn ghost small" onclick={handleBack} disabled={isBusy}>Cancel</button>
+            <button class="pr-btn small" onclick={handleSend} disabled={cannotContinue}>{sendLabel}</button>
+        </div>
+    </template>
+</template>

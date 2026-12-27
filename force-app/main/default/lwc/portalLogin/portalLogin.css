@@ -57,7 +57,7 @@ label { display: block; font-size: 12.5px; font-weight: 600; color: var(--pr-tex
     width: 100%; box-sizing: border-box; border: 1px solid var(--pr-line-strong); border-radius: 12px; padding: 12px 14px; min-height: 46px;
     font-size: 14px; font-family: inherit; background: var(--pr-field); color: var(--pr-text); margin-bottom: 16px;
 }
-.in:focus { outline: none; border-color: var(--pr-ink); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); background: var(--pr-card); }
+.in:focus { outline: none; border-color: var(--pr-brand); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); background: var(--pr-card); }
 /* Each box has its icon on the left. */
 .field { position: relative; }
 .field .in { padding-left: 42px; }
@@ -87,9 +87,10 @@ label { display: block; font-size: 12.5px; font-weight: 600; color: var(--pr-tex
 }
 .btn {
     width: 100%; border: none; border-radius: 999px; padding: 14px; background: var(--pr-brand); color: #fff;
-    font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
+    font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, opacity 0.2s ease;
 }
-.btn:hover:not([disabled]) { transform: translateY(-1px); }
+/* A darker amber on hover; the button itself stays still. */
+.btn:hover:not([disabled]) { background: #b45309; }
 .btn[disabled] { opacity: 0.7; cursor: progress; }
 
 @media (max-width: 52rem) {

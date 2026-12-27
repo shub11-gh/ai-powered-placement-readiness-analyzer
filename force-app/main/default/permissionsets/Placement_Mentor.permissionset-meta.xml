@@ -23,6 +23,26 @@
     <description>Faculty mentors: see and edit only their assigned mentees (shared automatically), verify skills and achievements, review AI plans.</description>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Student_Profile__c.Active_Backlogs__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Student_Profile__c.CGPA_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Student_Profile__c.CGPA_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Student_Achievement__c.Verification_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Student_Profile__c.Interests__c</field>
         <readable>true</readable>
     </fieldPermissions>

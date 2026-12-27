@@ -5,7 +5,8 @@
  * For each readiness gap (ranked by ReadinessScoringService) pick a catalogue resource
  * in the same area at a fitting difficulty: below 45 -> beginner, below 70 -> intermediate,
  * otherwise advanced. Two actions per week, at most eight. Rebuilding the plan replaces only
- * Pending items; In Progress and Completed items are kept and their resources never repeated.
+ * Pending items that are not overdue; In Progress, Completed and overdue items are kept and their
+ * resources never repeated, so refreshing the plan cannot hide work that is late.
  *
  * Access rule (PortalController.resolveStudent): a student sees only their own plan,
  * a mentor their mentees' plans, a coordinator anyone's.
@@ -83,23 +84,24 @@ public without sharing class ActionPlanService {
 
     public static void rebuild(Id studentId) {
         delete as system [SELECT Id FROM Action_Item__c
-                WHERE Student_Profile__c = :studentId AND Status__c = :STATUS_PENDING];
+                WHERE Student_Profile__c = :studentId AND Status__c = :STATUS_PENDING
+                AND (Due_Date__c = null OR Due_Date__c >= TODAY)];
 
-        // Resources already started or finished are never suggested again.
+        // Resources already started, finished or overdue are never suggested again.
         Set<Id> used = new Set<Id>();
-        Integer inProgress = 0;
+        Integer stillOpen = 0;
         for (Action_Item__c keptItem : [SELECT Learning_Resource__c, Status__c FROM Action_Item__c
                                          WHERE Student_Profile__c = :studentId]) {
             if (keptItem.Learning_Resource__c != null) {
                 used.add(keptItem.Learning_Resource__c);
             }
-            if (keptItem.Status__c == STATUS_IN_PROGRESS) {
-                inProgress++;
+            if (keptItem.Status__c != STATUS_COMPLETED) {
+                stillOpen++;
             }
         }
-        // Tasks the student has started still count towards the eight, so the plan never grows
+        // Started and overdue tasks still count towards the eight, so the plan never grows
         // past eight open tasks. Finished tasks stay listed as a record of progress.
-        Integer room = Math.max(0, MAX_ITEMS - inProgress);
+        Integer room = Math.max(0, MAX_ITEMS - stillOpen);
 
         ReadinessScoringService.Result r =
             ReadinessScoringService.calculate(new Set<Id>{ studentId }).get(studentId);

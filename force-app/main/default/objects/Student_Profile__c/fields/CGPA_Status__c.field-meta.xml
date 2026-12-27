@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CGPA_Status__c</fullName>
+    <description>Verified or Rejected by the mentor. Empty means the mentor has not checked this CGPA yet. Cleared when the student changes the CGPA.</description>
+    <externalId>false</externalId>
+    <label>CGPA Status</label>
+    <length>40</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

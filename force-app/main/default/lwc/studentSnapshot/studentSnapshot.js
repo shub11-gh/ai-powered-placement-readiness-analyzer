@@ -52,6 +52,24 @@ export default class StudentSnapshot extends NavigationMixin(LightningElement) {
         return `${this.snap?.track} track`;
     }
 
+    get cgpaLabel() {
+        const s = this.snap || {};
+        if (s.cgpa === null || s.cgpa === undefined) {
+            return 'CGPA not added';
+        }
+        const state = { Verified: 'verified', Rejected: 'not accepted' }[s.cgpaStatus] || 'not verified yet';
+        return `CGPA ${s.cgpa} (${state})`;
+    }
+
+    get backlogLabel() {
+        const n = Number(this.snap?.backlogs || 0);
+        return n === 0 ? 'No active backlogs' : `${n} active ${n === 1 ? 'backlog' : 'backlogs'}`;
+    }
+
+    get backlogClass() {
+        return 'pr-pill' + (Number(this.snap?.backlogs || 0) > 0 ? ' orange' : '');
+    }
+
     get showResetButton() {
         return this.canResetSetup && this.snap && !this.confirmingReset;
     }

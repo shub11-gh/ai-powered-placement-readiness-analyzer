@@ -26,12 +26,13 @@ public without sharing class MentorController {
 
     public class EvidenceItem {
         @AuraEnabled public Id recordId { get; set; }
-        @AuraEnabled public String kind { get; set; }        // Skill | Achievement
+        @AuraEnabled public String kind { get; set; }        // Skill | Achievement | CGPA
         @AuraEnabled public Id studentId { get; set; }
         @AuraEnabled public String studentName { get; set; }
         @AuraEnabled public String title { get; set; }
         @AuraEnabled public String detail { get; set; }
         @AuraEnabled public Decimal proficiency { get; set; }
+        @AuraEnabled public Decimal cgpa { get; set; }
         @AuraEnabled public String source { get; set; }
         @AuraEnabled public String evidenceUrl { get; set; }
     }
@@ -64,7 +65,8 @@ public without sharing class MentorController {
         Map<Id, MenteeRow> byId = new Map<Id, MenteeRow>();
         for (Student_Profile__c s : [
             SELECT Id, Name, USN__c, Branch__c, Target_Job_Role__c, Readiness_Role__c,
-                   Readiness_Score__c, Readiness_Band__c, Readiness_Coverage__c
+                   Readiness_Score__c, Readiness_Band__c, Readiness_Coverage__c,
+                   CGPA__c, CGPA_Status__c, Active_Backlogs__c, Graduation_Year__c
             FROM Student_Profile__c
             WHERE Mentor__c = :UserInfo.getUserId()
             ORDER BY Readiness_Score__c ASC NULLS FIRST, Name
@@ -86,6 +88,23 @@ public without sharing class MentorController {
             o.mentees.add(m);
             if (m.band == 'At Risk') {
                 o.atRiskCount++;
+            }
+            if (PortalController.cgpaStatusOf(s) == PortalController.CGPA_PENDING) {
+                EvidenceItem e = new EvidenceItem();
+                e.recordId = s.Id;
+                e.kind = 'CGPA';
+                e.studentId = s.Id;
+                e.studentName = s.Name;
+                e.title = 'CGPA ' + s.CGPA__c;
+                e.cgpa = s.CGPA__c;
+                Integer backlogs = s.Active_Backlogs__c == null ? 0 : s.Active_Backlogs__c.intValue();
+                e.detail = joinNonBlank(new List<String>{
+                    s.USN__c,
+                    s.Graduation_Year__c == null ? null : 'Graduates in ' + s.Graduation_Year__c.intValue(),
+                    backlogs == 0 ? 'No active backlogs' : backlogs == 1 ? '1 active backlog' : backlogs + ' active backlogs'
+                });
+                o.queue.add(e);
+                m.pendingItems++;
             }
         }
         if (byId.isEmpty()) {
@@ -168,6 +187,7 @@ public without sharing class MentorController {
         if (proficiency != null && (proficiency < 0 || proficiency > 100)) {
             throw new AuraHandledException('Proficiency must be between 0 and 100.');
         }
+        needReason(approve, notes);
         Skill__c upd = new Skill__c(
             Id = skillId,
             Evidence_Status__c = approve ? 'Verified' : 'Rejected',
@@ -182,10 +202,32 @@ public without sharing class MentorController {
     }
 
     @AuraEnabled
-    public static Overview verifyAchievement(Id achievementId, Boolean approve) {
+    public static Overview verifyAchievement(Id achievementId, Boolean approve, String notes) {
         Student_Achievement__c a = [SELECT Id, Student_Profile__c FROM Student_Achievement__c WHERE Id = :achievementId LIMIT 1];
         assertMentee(a.Student_Profile__c);
-        update as system new Student_Achievement__c(Id = achievementId, Verification_Status__c = approve ? 'Verified' : 'Rejected');
+        needReason(approve, notes);
+        update as system new Student_Achievement__c(
+            Id = achievementId,
+            Verification_Status__c = approve ? 'Verified' : 'Rejected',
+            Verification_Notes__c = String.isBlank(notes) ? null : notes.trim().left(255)
+        );
+        return getOverview();
+    }
+
+    /** Confirms or refuses the CGPA the mentor was shown. Re-scores via the profile trigger. */
+    @AuraEnabled
+    public static Overview verifyCgpa(Id studentId, Boolean approve, Decimal cgpa, String notes) {
+        assertMentee(studentId);
+        needReason(approve, notes);
+        Student_Profile__c p = [SELECT Id, CGPA__c FROM Student_Profile__c WHERE Id = :studentId FOR UPDATE];
+        if (p.CGPA__c == null || p.CGPA__c != cgpa) {
+            throw new AuraHandledException('The student has changed this CGPA. Refresh the page and check it again.');
+        }
+        update as system new Student_Profile__c(
+            Id = studentId,
+            CGPA_Status__c = approve ? 'Verified' : 'Rejected',
+            CGPA_Notes__c = String.isBlank(notes) ? null : notes.trim().left(255)
+        );
         return getOverview();
     }
 
@@ -205,6 +247,13 @@ public without sharing class MentorController {
             Reviewed_On__c = Datetime.now()
         );
         return getOverview();
+    }
+
+    /** The student sees why something was not accepted, so a refusal always needs a reason. */
+    private static void needReason(Boolean approve, String notes) {
+        if (approve != true && String.isBlank(notes)) {
+            throw new AuraHandledException('Give the student a reason, so they know what to correct.');
+        }
     }
 
     private static void assertMentee(Id studentId) {

@@ -5,6 +5,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getOverview from '@salesforce/apex/MentorController.getOverview';
 import verifySkill from '@salesforce/apex/MentorController.verifySkill';
 import verifyAchievement from '@salesforce/apex/MentorController.verifyAchievement';
+import verifyCgpa from '@salesforce/apex/MentorController.verifyCgpa';
 import reviewPlan from '@salesforce/apex/MentorController.reviewPlan';
 
 const BAND_PILLS = { Ready: 'lime', 'Almost Ready': 'sky', Developing: 'orange', 'At Risk': 'orange', Foundation: 'teal' };
@@ -23,6 +24,9 @@ export default class MentorDashboard extends NavigationMixin(LightningElement) {
     state = 'loading';
     proficiencyEdits = {};
     commentEdits = {};
+    // The queue item being rejected, and the reason typed for the student.
+    rejectingId;
+    rejectReason = '';
     // Which plans are expanded, and which accordion sections are open inside them.
     openPlans = {};
     openSections = {};
@@ -124,7 +128,8 @@ export default class MentorDashboard extends NavigationMixin(LightningElement) {
             ...q,
             isSkill: q.kind === 'Skill',
             proficiencyValue: this.proficiencyEdits[q.recordId] ?? q.proficiency,
-            kindLabel: q.kind === 'Skill' ? 'Skill' : 'Achievement',
+            kindLabel: q.kind,
+            rejecting: this.rejectingId === q.recordId,
             tileClass: 'pr-tile evidence ' + TILE_COLOURS[(this.overview.queue.indexOf(q)) % TILE_COLOURS.length]
         }));
     }
@@ -219,19 +224,47 @@ export default class MentorDashboard extends NavigationMixin(LightningElement) {
     }
 
     async handleVerify(event) {
-        const { id, kind, decision } = event.currentTarget.dataset;
+        const { id, decision } = event.currentTarget.dataset;
+        const item = (this.overview?.queue || []).find((q) => q.recordId === id);
         const approve = decision === 'approve';
-        await this.run(
-            () => kind === 'Skill'
-                ? verifySkill({
-                    skillId: id,
-                    approve,
-                    proficiency: this.proficiencyEdits[id] ? Number(this.proficiencyEdits[id]) : null,
-                    notes: approve ? 'Verified by mentor' : 'Rejected by mentor'
-                })
-                : verifyAchievement({ achievementId: id, approve }),
-            approve ? 'Verified. The score has been updated.' : 'Marked as rejected.'
+        const notes = approve ? null : this.rejectReason.trim();
+        const saved = await this.run(
+            () => this.decide(item, approve, notes),
+            approve ? 'Verified. The score has been updated.' : 'Sent back. The student can see your reason.'
         );
+        if (saved) {
+            this.handleCancelReject();
+        }
+    }
+
+    decide(item, approve, notes) {
+        const id = item.recordId;
+        if (item.kind === 'Skill') {
+            const typed = this.proficiencyEdits[id];
+            return verifySkill({ skillId: id, approve, proficiency: approve && typed ? Number(typed) : null, notes });
+        }
+        if (item.kind === 'CGPA') {
+            return verifyCgpa({ studentId: id, approve, cgpa: item.cgpa, notes });
+        }
+        return verifyAchievement({ achievementId: id, approve, notes });
+    }
+
+    get reasonMissing() {
+        return this.isBusy || !this.rejectReason.trim();
+    }
+
+    handleAskReject(event) {
+        this.rejectingId = event.currentTarget.dataset.id;
+        this.rejectReason = '';
+    }
+
+    handleCancelReject() {
+        this.rejectingId = undefined;
+        this.rejectReason = '';
+    }
+
+    handleReason(event) {
+        this.rejectReason = event.target.value || '';
     }
 
     async handleReview(event) {
@@ -251,8 +284,10 @@ export default class MentorDashboard extends NavigationMixin(LightningElement) {
             this.dispatchEvent(new ShowToastEvent({ title: successMessage, variant: 'success' }));
             // Lets the portal refresh its menu badges.
             this.dispatchEvent(new CustomEvent('changed'));
+            return true;
         } catch (error) {
             this.errorMessage = this.reduceError(error);
+            return false;
         } finally {
             this.state = 'idle';
         }

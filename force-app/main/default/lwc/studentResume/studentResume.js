@@ -1,5 +1,4 @@
 import { LightningElement, api } from 'lwc';
-import startResumeAnalysis from '@salesforce/apex/ResumeService.startResumeAnalysis';
 import getResumeStatus from '@salesforce/apex/ResumeService.getResumeStatus';
 
 const POLL_MS = 4000;
@@ -13,14 +12,16 @@ export default class StudentResume extends LightningElement {
     pollTimer;
     pollCount = 0;
 
-    acceptedFormats = ['.pdf'];
-
     connectedCallback() {
         this.refresh();
     }
 
     disconnectedCallback() {
         clearTimeout(this.pollTimer);
+    }
+
+    get canUpload() {
+        return !this.isProcessing;
     }
 
     get isProcessing() {
@@ -56,21 +57,11 @@ export default class StudentResume extends LightningElement {
         }
     }
 
-    async handleUploadFinished(event) {
-        const files = event.detail.files || [];
-        if (!files.length) {
-            return;
-        }
+    handleStarted(event) {
         this.errorMessage = '';
-        try {
-            this.resume = await startResumeAnalysis({
-                studentId: this.studentId,
-                contentDocumentId: files[0].documentId
-            });
-            this.pollCount = 0;
-            this.refresh();
-        } catch (error) {
-            this.errorMessage = error?.body?.message || error?.message || 'Unable to analyse the resume.';
-        }
+        this.resume = event.detail;
+        this.pollCount = 0;
+        clearTimeout(this.pollTimer);
+        this.refresh();
     }
 }

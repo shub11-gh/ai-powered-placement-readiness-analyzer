@@ -7,12 +7,15 @@ private class ResumeServiceTest {
             this.status = status;
         }
         public HttpResponse respond(HttpRequest request) {
-            // The request must carry the PDF as an Interactions API "document" input.
+            // Only cleaned text may reach the AI service: no file, name, USN, email or phone number.
             Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(request.getBody());
-            List<Object> input = (List<Object>) body.get('input');
-            Map<String, Object> doc = (Map<String, Object>) input[1];
-            Assert.areEqual('document', doc.get('type'));
-            Assert.areEqual('application/pdf', doc.get('mime_type'));
+            Object input = body.get('input');
+            Assert.isInstanceOfType(input, String.class);
+            String sent = (String) input;
+            Assert.isTrue(sent.contains('Built a Flask API'), 'The useful part is sent');
+            for (String personal : new List<String>{ 'Resume', 'R23CV0001', 'cv.person@example.com', '98765' }) {
+                Assert.isFalse(sent.substringAfter('RESUME TEXT').contains(personal), personal + ' must not be sent');
+            }
 
             String reply = JSON.serialize(new Map<String, Object>{
                 'skills' => new List<Object>{
@@ -49,21 +52,16 @@ private class ResumeServiceTest {
             Skill_Category__c = 'Database', Evidence_Status__c = 'Not Submitted');
     }
 
-    private static Id upload(String fileName) {
-        Id sid = [SELECT Id FROM Student_Profile__c LIMIT 1].Id;
-        ContentVersion cv = new ContentVersion(Title = fileName, PathOnClient = fileName,
-            VersionData = Blob.valueOf('%PDF-1.4 sample resume'), FirstPublishLocationId = sid);
-        insert cv;
-        return [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :cv.Id].ContentDocumentId;
-    }
+    private static final String RESUME_TEXT = 'Resume Student\nUSN: R23CV0001\ncv.person@example.com | +91 98765 43210\n'
+        + 'Address: 12 Some Street, Bengaluru 560064\nlinkedin.com/in/resume-student\n'
+        + 'Skills: Python, SQL\nProjects (2024 - 2026)\nBuilt a Flask API used by 120 people.\n';
 
     @IsTest
     static void extractedSkillsArePendingUntilTheMentorVerifies() {
-        Id docId = upload('resume.pdf');
         Test.setMock(HttpCalloutMock.class, new GeminiMock(200));
 
         Test.startTest();
-        ResumeService.ResumeStatus started = ResumeService.startResumeAnalysis(null, docId);
+        ResumeService.ResumeStatus started = ResumeService.startResumeAnalysis(null, RESUME_TEXT);
         Assert.areEqual('Processing', started.status);
         Test.stopTest();
 
@@ -88,10 +86,9 @@ private class ResumeServiceTest {
 
     @IsTest
     static void aFailedCallIsShownToTheStudent() {
-        Id docId = upload('resume.pdf');
         Test.setMock(HttpCalloutMock.class, new GeminiMock(400));
         Test.startTest();
-        ResumeService.startResumeAnalysis(null, docId);
+        ResumeService.startResumeAnalysis(null, RESUME_TEXT);
         Test.stopTest();
         ResumeService.ResumeStatus r = ResumeService.getResumeStatus(null);
         Assert.areEqual('Failed', r.status);
@@ -99,13 +96,26 @@ private class ResumeServiceTest {
     }
 
     @IsTest
-    static void onlyPdfsAreAccepted() {
-        Id docId = upload('resume.txt');
-        try {
-            ResumeService.startResumeAnalysis(null, docId);
-            Assert.fail('Expected an AuraHandledException');
-        } catch (AuraHandledException e) {
-            Assert.isNotNull(e);
+    static void personalDetailsAreRemovedAndTheRestIsKept() {
+        String t = ResumeService.prepareText(null, RESUME_TEXT);
+        for (String personal : new List<String>{ 'Student', 'R23CV0001', '@', '98765', 'Some Street', '560064', 'linkedin' }) {
+            Assert.isFalse(t.contains(personal), personal + ' should be removed from: ' + t);
+        }
+        for (String useful : new List<String>{ 'Python, SQL', '2024 - 2026', 'Built a Flask API used by 120 people' }) {
+            Assert.isTrue(t.contains(useful), useful + ' should stay in: ' + t);
+        }
+        Assert.areEqual(t, ResumeService.prepareText(null, t), 'Cleaning twice changes nothing');
+    }
+
+    @IsTest
+    static void textThatIsTooShortOrTooLongIsRefused() {
+        for (String bad : new List<String>{ null, 'Too short', 'a'.repeat(ResumeService.MAX_CHARS + 1) }) {
+            try {
+                ResumeService.startResumeAnalysis(null, bad);
+                Assert.fail('Expected an AuraHandledException');
+            } catch (AuraHandledException e) {
+                Assert.isNotNull(e);
+            }
         }
     }
 

@@ -10,6 +10,7 @@ public without sharing class ReadinessTriggerHandler {
 
     private static final List<Schema.SObjectField> PROFILE_INPUTS = new List<Schema.SObjectField>{
         Student_Profile__c.CGPA__c,
+        Student_Profile__c.CGPA_Status__c,
         Student_Profile__c.Target_Job_Role__c,
         Student_Profile__c.GitHub_URL__c,
         Student_Profile__c.LinkedIn_URL__c,

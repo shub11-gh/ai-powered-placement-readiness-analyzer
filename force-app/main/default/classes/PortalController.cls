@@ -35,6 +35,7 @@ public without sharing class PortalController {
         @AuraEnabled public Decimal score { get; set; }
         @AuraEnabled public String band { get; set; }
         @AuraEnabled public String mentorName { get; set; }
+        @AuraEnabled public Decimal backlogs { get; set; }
     }
 
     public class AreaRow {
@@ -67,6 +68,9 @@ public without sharing class PortalController {
         @AuraEnabled public Date planDate { get; set; }
         @AuraEnabled public String track { get; set; }
         @AuraEnabled public String setupStatus { get; set; }
+        @AuraEnabled public Decimal cgpa { get; set; }
+        @AuraEnabled public String cgpaStatus { get; set; }
+        @AuraEnabled public Decimal backlogs { get; set; }
     }
 
     // ------------------------------------------------------------------ who is this?
@@ -117,7 +121,8 @@ public without sharing class PortalController {
         c.menteeCount = [SELECT COUNT() FROM Student_Profile__c WHERE Mentor__c = :uid];
         c.queueCount =
             [SELECT COUNT() FROM Skill__c WHERE Student_Profile__r.Mentor__c = :uid AND Evidence_Status__c = 'Pending Verification']
-            + [SELECT COUNT() FROM Student_Achievement__c WHERE Student_Profile__r.Mentor__c = :uid AND Verification_Status__c = 'Pending Verification'];
+            + [SELECT COUNT() FROM Student_Achievement__c WHERE Student_Profile__r.Mentor__c = :uid AND Verification_Status__c = 'Pending Verification']
+            + [SELECT COUNT() FROM Student_Profile__c WHERE Mentor__c = :uid AND CGPA__c != null AND CGPA_Status__c = null];
         c.planCount = latestPlansToReview(uid).size();
     }
 
@@ -217,11 +222,11 @@ public without sharing class PortalController {
         List<Student_Profile__c> profiles;
         if (coordinator) {
             profiles = [SELECT Id, Name, USN__c, Branch__c, Target_Job_Role__c, Readiness_Role__c,
-                               Readiness_Score__c, Readiness_Band__c, Mentor__c
+                               Readiness_Score__c, Readiness_Band__c, Mentor__c, Active_Backlogs__c
                         FROM Student_Profile__c ORDER BY Readiness_Score__c ASC NULLS FIRST, Name LIMIT 500];
         } else {
             profiles = [SELECT Id, Name, USN__c, Branch__c, Target_Job_Role__c, Readiness_Role__c,
-                               Readiness_Score__c, Readiness_Band__c, Mentor__c
+                               Readiness_Score__c, Readiness_Band__c, Mentor__c, Active_Backlogs__c
                         FROM Student_Profile__c WHERE Mentor__c = :uid
                         ORDER BY Readiness_Score__c ASC NULLS FIRST, Name LIMIT 500];
         }
@@ -239,6 +244,7 @@ public without sharing class PortalController {
             r.role = s.Readiness_Role__c != null ? s.Readiness_Role__c : s.Target_Job_Role__c;
             r.score = s.Readiness_Score__c;
             r.band = bandOf(s.Readiness_Band__c);
+            r.backlogs = s.Active_Backlogs__c;
             r.mentorName = s.Mentor__c == null ? null : mentorNames.get(s.Mentor__c);
             rows.add(r);
         }
@@ -255,7 +261,8 @@ public without sharing class PortalController {
         List<Student_Profile__c> found = [
             SELECT Id, Name, USN__c, Branch__c, Target_Job_Role__c, Readiness_Role__c,
                    Readiness_Score__c, Readiness_Band__c, Readiness_Coverage__c,
-                   Mentor__c, Student_User__c, Track__c, Setup_Status__c, Setup_Step__c
+                   Mentor__c, Student_User__c, Track__c, Setup_Status__c, Setup_Step__c,
+                   CGPA__c, CGPA_Status__c, Active_Backlogs__c
             FROM Student_Profile__c WHERE Id = :studentId
         ];
         if (found.isEmpty()) {
@@ -277,6 +284,9 @@ public without sharing class PortalController {
         snap.score = s.Readiness_Score__c;
         snap.band = bandOf(s.Readiness_Band__c);
         snap.coverage = s.Readiness_Coverage__c;
+        snap.cgpa = s.CGPA__c;
+        snap.cgpaStatus = cgpaStatusOf(s);
+        snap.backlogs = s.Active_Backlogs__c;
         snap.track = String.isBlank(s.Track__c) ? SetupWizardController.TRACK_PLACEMENT : s.Track__c;
         snap.setupStatus = s.Setup_Status__c == SetupWizardController.STATUS_COMPLETED ? 'Completed'
             : s.Setup_Status__c == SetupWizardController.STATUS_IN_PROGRESS
@@ -305,7 +315,8 @@ public without sharing class PortalController {
 
         snap.itemsToVerify =
             [SELECT COUNT() FROM Skill__c WHERE Student_Profile__c = :s.Id AND Evidence_Status__c = 'Pending Verification']
-            + [SELECT COUNT() FROM Student_Achievement__c WHERE Student_Profile__c = :s.Id AND Verification_Status__c = 'Pending Verification'];
+            + [SELECT COUNT() FROM Student_Achievement__c WHERE Student_Profile__c = :s.Id AND Verification_Status__c = 'Pending Verification']
+            + (snap.cgpaStatus == CGPA_PENDING ? 1 : 0);
         snap.assessmentsTaken = [SELECT COUNT() FROM Assessment_Result__c WHERE Student_Profile__c = :s.Id];
 
         List<AI_Analysis__c> plans = [
@@ -354,6 +365,16 @@ public without sharing class PortalController {
             }
             snap.topGaps.add(g.label);
         }
+    }
+
+    public static final String CGPA_PENDING = 'Pending Verification';
+
+    /** Verified, Rejected or Pending Verification; null when there is no CGPA. */
+    public static String cgpaStatusOf(Student_Profile__c p) {
+        if (p.CGPA__c == null) {
+            return null;
+        }
+        return String.isBlank(p.CGPA_Status__c) ? CGPA_PENDING : p.CGPA_Status__c;
     }
 
     private static String bandOf(String band) {

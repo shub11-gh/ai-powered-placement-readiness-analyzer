@@ -13,7 +13,6 @@ import saveSkillsStep from '@salesforce/apex/SetupWizardController.saveSkillsSte
 import saveGithub from '@salesforce/apex/SetupWizardController.saveGithub';
 import getTests from '@salesforce/apex/SetupWizardController.getTests';
 import finishPlacement from '@salesforce/apex/SetupWizardController.finishPlacement';
-import startResumeAnalysis from '@salesforce/apex/ResumeService.startResumeAnalysis';
 import getResumeStatus from '@salesforce/apex/ResumeService.getResumeStatus';
 
 const FOUNDATION = 'Foundation';
@@ -50,7 +49,6 @@ export default class SetupWizard extends LightningElement {
 
     pollTimer;
     pollCount = 0;
-    acceptedFormats = ['.pdf'];
 
     connectedCallback() {
         this.load();
@@ -321,19 +319,11 @@ export default class SetupWizard extends LightningElement {
         }
     }
 
-    async handleUploadFinished(event) {
-        const files = event.detail.files || [];
-        if (!files.length) {
-            return;
-        }
+    async handleResumeStarted(event) {
         this.errorMessage = '';
-        try {
-            this.pollCount = 0;
-            this.resume = await startResumeAnalysis({ studentId: this.setup.studentId, contentDocumentId: files[0].documentId });
-            await this.refreshResume();
-        } catch (error) {
-            this.errorMessage = this.messageOf(error, 'The resume could not be read.');
-        }
+        this.pollCount = 0;
+        this.resume = event.detail;
+        await this.refreshResume();
     }
 
     handleShowAddSkill() {

@@ -30,7 +30,7 @@
             <template for:each={rows} for:item="s">
                 <div key={s.studentId} class="srow" data-id={s.studentId} onclick={handleOpen}>
                     <div class={s.avatarClass}>{s.initials}</div>
-                    <div class="sname"><p>{s.name}</p></div>
+                    <div class="sname"><p>{s.name}</p><template lwc:if={s.backlogLabel}><span>{s.backlogLabel}</span></template></div>
                     <span class="role">{s.role}</span>
                     <div class="pr-ring sm" style={s.ringStyle}><span>{s.scoreLabel}</span></div>
                     <span class={s.bandClass}>{s.band}</span>

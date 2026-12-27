@@ -40,11 +40,11 @@ private class PortalControllerTest {
         Assert.areEqual(PortalController.ROLE_COORDINATOR, c.primaryRole);
         Assert.isNotNull(c.initials);
         Assert.areEqual(1, c.menteeCount, 'One student has this user as mentor');
-        Assert.areEqual(1, c.queueCount, 'The pending Java skill');
+        Assert.areEqual(2, c.queueCount, 'The pending Java skill and the CGPA');
         Assert.areEqual(0, c.planCount, 'The only plan is already approved');
         Assert.isNotNull(c.firstName);
         PortalController.Context counts = PortalController.getCounts();
-        Assert.areEqual(1, counts.queueCount);
+        Assert.areEqual(2, counts.queueCount);
     }
 
     @IsTest
@@ -73,7 +73,9 @@ private class PortalControllerTest {
         Assert.areEqual(3, s.actionsTotal);
         Assert.areEqual(1, s.actionsDone);
         Assert.areEqual(1, s.actionsOverdue);
-        Assert.areEqual(1, s.itemsToVerify);
+        Assert.areEqual(2, s.itemsToVerify, 'The Java skill and the CGPA');
+        Assert.areEqual(8.0, s.cgpa);
+        Assert.areEqual(PortalController.CGPA_PENDING, s.cgpaStatus);
         Assert.areEqual('Approved', s.planStatus);
         Assert.isNotNull(s.mentorName);
     }

@@ -35,8 +35,8 @@ private class MentorControllerTest {
         Assert.areEqual(1, o.mentees.size(), 'Only students assigned to this mentor');
         Assert.areEqual('Mentee One', o.mentees[0].name);
         Assert.areEqual(1, o.mentees[0].overdueActions);
-        Assert.areEqual(2, o.mentees[0].pendingItems);
-        Assert.areEqual(2, o.queue.size());
+        Assert.areEqual(3, o.mentees[0].pendingItems, 'Skill, achievement and CGPA');
+        Assert.areEqual(3, o.queue.size());
         Assert.areEqual(1, o.plans.size());
     }
 
@@ -53,7 +53,7 @@ private class MentorControllerTest {
         Assert.areEqual('Verified', after.Evidence_Status__c);
         Assert.areEqual(85, after.Proficiency_Score__c);
         Assert.areEqual(Date.today(), after.Last_Verified_Date__c);
-        Assert.areEqual(1, o.queue.size(), 'Skill left the queue');
+        Assert.areEqual(2, o.queue.size(), 'Skill left the queue');
         Decimal score = [SELECT Readiness_Score__c FROM Student_Profile__c WHERE Id = :mentee()].Readiness_Score__c;
         Assert.areNotEqual(before, score, 'Verified skill changes the readiness score');
     }
@@ -61,8 +61,16 @@ private class MentorControllerTest {
     @IsTest
     static void rejectingAnAchievementAndValidatingProficiency() {
         Student_Achievement__c a = [SELECT Id FROM Student_Achievement__c LIMIT 1];
-        MentorController.verifyAchievement(a.Id, false);
-        Assert.areEqual('Rejected', [SELECT Verification_Status__c FROM Student_Achievement__c WHERE Id = :a.Id].Verification_Status__c);
+        try {
+            MentorController.verifyAchievement(a.Id, false, ' ');
+            Assert.fail('A refusal needs a reason');
+        } catch (AuraHandledException e) {
+            Assert.isNotNull(e);
+        }
+        MentorController.verifyAchievement(a.Id, false, 'The link does not open.');
+        a = [SELECT Verification_Status__c, Verification_Notes__c FROM Student_Achievement__c WHERE Id = :a.Id];
+        Assert.areEqual('Rejected', a.Verification_Status__c);
+        Assert.areEqual('The link does not open.', a.Verification_Notes__c);
 
         Skill__c sk = [SELECT Id FROM Skill__c LIMIT 1];
         try {
@@ -71,6 +79,33 @@ private class MentorControllerTest {
         } catch (AuraHandledException e) {
             Assert.isNotNull(e);
         }
+    }
+
+    @IsTest
+    static void mentorChecksTheCgpa() {
+        Id sid = mentee();
+        try {
+            MentorController.verifyCgpa(sid, true, 9.9, null);
+            Assert.fail('Only the CGPA the mentor was shown can be confirmed');
+        } catch (AuraHandledException e) {
+            Assert.isNotNull(e);
+        }
+        Decimal withCgpa = profileScore(sid);
+
+        MentorController.Overview o = MentorController.verifyCgpa(sid, true, 7.5, null);
+        Assert.areEqual(2, o.queue.size(), 'The CGPA left the queue');
+        Assert.areEqual('Verified', [SELECT CGPA_Status__c FROM Student_Profile__c WHERE Id = :sid].CGPA_Status__c);
+        Assert.areEqual(withCgpa, profileScore(sid), 'Confirming does not change the score');
+
+        MentorController.verifyCgpa(sid, false, 7.5, 'Your grade card shows 7.1.');
+        Student_Profile__c p = [SELECT CGPA_Status__c, CGPA_Notes__c FROM Student_Profile__c WHERE Id = :sid];
+        Assert.areEqual('Rejected', p.CGPA_Status__c);
+        Assert.areEqual('Your grade card shows 7.1.', p.CGPA_Notes__c);
+        Assert.isTrue(profileScore(sid) < withCgpa, 'A CGPA that was not accepted does not count');
+    }
+
+    private static Decimal profileScore(Id sid) {
+        return ReadinessScoringService.calculate(new Set<Id>{ sid }).get(sid).dimensions.get('profile');
     }
 
     @IsTest

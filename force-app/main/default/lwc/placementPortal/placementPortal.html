@@ -124,6 +124,7 @@
                     <template lwc:if={isResume}><div class="page">
                         <c-student-resume student-id={context.studentProfileId}></c-student-resume>
                     </div></template>
+                    <template lwc:if={isProfile}><div class="page"><c-student-profile></c-student-profile></div></template>
 
                     <template lwc:if={isMentorOverview}><div class="page">
                         <c-mentor-dashboard portal-mode view="overview" onopenstudent={handleOpenStudent}

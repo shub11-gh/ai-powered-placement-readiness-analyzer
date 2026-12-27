@@ -1,0 +1,183 @@
+<template>
+    <template lwc:if={loadError}><p class="pr-error" role="alert">{loadError}</p></template>
+    <template lwc:if={isLoading}>
+        <div class="pr-page" aria-busy="true" aria-label="Loading your profile">
+            <div class="pr-card"><span class="pr-skel w30"></span><span class="pr-skel row"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div>
+            <div class="pr-card"><span class="pr-skel w30"></span><span class="pr-skel row"></span><span class="pr-skel row"></span></div>
+        </div>
+    </template>
+    <template lwc:if={profile}>
+        <div class="pr-page">
+            <!-- Details -->
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">My details</h2>
+                        <p class="pr-card-desc">Keep these up to date. Your readiness score follows them.</p>
+                    </div>
+                </div>
+                <div class="grid">
+                    <div class="fld"><span class="lbl">Full name</span><div class="in ro">{profile.name}</div></div>
+                    <div class="fld"><span class="lbl">USN</span><div class="in ro">{profile.usn}</div></div>
+                    <div class="fld"><span class="lbl">Branch</span><div class="in ro">{profile.branch}</div></div>
+                    <div class="fld"><span class="lbl">Mentor</span><div class="in ro">{mentorLabel}</div></div>
+                    <div class="fld">
+                        <span class="lbl head"><label for="cg">CGPA</label>
+                            <template lwc:if={hasCgpa}><span class={cgpaStatus.pill}>{cgpaStatus.label}</span></template></span>
+                        <input id="cg" class="in" type="number" min="0" max="10" step="0.01" placeholder="Leave empty if no results yet"
+                            data-field="cgpa" value={form.cgpa} oninput={handleField}>
+                        <template lwc:if={cgpaNotes}><p class="why">Your mentor says: {cgpaNotes}</p></template>
+                    </div>
+                    <div class="fld">
+                        <label class="lbl" for="bl">Active backlogs</label>
+                        <input id="bl" class="in" type="number" min="0" step="1" data-field="backlogs" value={form.backlogs} oninput={handleField}>
+                    </div>
+                    <div class="fld">
+                        <label class="lbl" for="gy">Graduation year</label>
+                        <input id="gy" class="in" type="number" min="2000" max="2100" step="1" data-field="graduationYear"
+                            value={form.graduationYear} oninput={handleField}>
+                    </div>
+                    <template lwc:if={showRole}>
+                        <div class="fld">
+                            <label class="lbl" for="tr">Target role</label>
+                            <select id="tr" class="in" data-field="targetRole" onchange={handleField}>
+                                <template lwc:if={noRole}><option value="">Choose a role</option></template>
+                                <template for:each={roleOptions} for:item="r"><option key={r.value} value={r.value} selected={r.selected}>{r.value}</option></template>
+                            </select>
+                        </div>
+                    </template>
+                    <div class="fld">
+                        <label class="lbl" for="pe">Personal email</label>
+                        <input id="pe" class="in" type="email" placeholder="you@example.com" data-field="personalEmail"
+                            value={form.personalEmail} oninput={handleField}>
+                    </div>
+                    <div class="fld">
+                        <label class="lbl" for="li">LinkedIn</label>
+                        <input id="li" class="in" type="text" placeholder="linkedin.com/in/…" data-field="linkedin" value={form.linkedin} oninput={handleField}>
+                    </div>
+                    <div class="fld">
+                        <label class="lbl" for="gh">GitHub</label>
+                        <input id="gh" class="in" type="text" placeholder="your-username" data-field="github" value={form.github} oninput={handleField}>
+                    </div>
+                </div>
+                <template lwc:if={detailsError}><p class="pr-error gap" role="alert">{detailsError}</p></template>
+                <div class="foot">
+                    <p class="hint">Your mentor checks your CGPA. If you change it, it is checked again.</p>
+                    <button class="pr-btn save" onclick={handleSave} disabled={saveDisabled}>Save details</button>
+                </div>
+            </section>
+
+            <!-- Skills -->
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">Skills</h2>
+                        <p class="pr-card-desc">A skill counts towards your score once your mentor verifies it.</p>
+                    </div>
+                    <button class="pr-btn small ghost add-skill" onclick={handleShowSkill} disabled={busy}>Add skill</button>
+                </div>
+                <template lwc:if={showAddSkill}>
+                    <div class="form row3">
+                        <input class="in" type="text" maxlength="80" placeholder="Skill, for example Java" aria-label="Skill name"
+                            data-field="name" value={newSkill.name} oninput={handleSkillField}>
+                        <select class="in" aria-label="Kind of skill" data-field="category" onchange={handleSkillField}>
+                            <option value="">Kind of skill</option>
+                            <template for:each={categoryOptions} for:item="c"><option key={c} value={c}>{c}</option></template>
+                        </select>
+                        <select class="in" aria-label="Your level" data-field="level" onchange={handleSkillField}>
+                            <option value="">Your level</option>
+                            <template for:each={levelOptions} for:item="l"><option key={l} value={l}>{l}</option></template>
+                        </select>
+                        <div class="actions">
+                            <button class="pr-btn small ghost" onclick={handleCancelSkill}>Cancel</button>
+                            <button class="pr-btn small" onclick={handleAddSkill} disabled={addSkillDisabled}>Add</button>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:if={skillError}><p class="pr-error gap" role="alert">{skillError}</p></template>
+                <template lwc:if={hasSkills}>
+                    <ul class="list">
+                        <template for:each={skillRows} for:item="s">
+                            <li key={s.skillId} class="item">
+                                <div class="what"><p class="name">{s.name}</p><p class="sub">{s.category} · {s.levelLabel}</p>
+                                    <template lwc:if={s.notes}><p class="why">Your mentor says: {s.notes}</p></template>
+                                </div>
+                                <span class={s.st.pill}>{s.st.label}</span>
+                                <template lwc:if={s.canRemove}><button class="link" data-id={s.skillId} onclick={handleRemoveSkill} disabled={busy}>Remove</button></template>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else><p class="pr-empty">No skills yet. Add the ones you can show in a project or test.</p></template>
+            </section>
+
+            <!-- Projects, internships and certifications -->
+            <section class="pr-card">
+                <div class="pr-card-head">
+                    <div>
+                        <h2 class="pr-card-title">Projects, internships and certificates</h2>
+                        <p class="pr-card-desc">Add a link your mentor can open. Items count in part now, and in full once verified.</p>
+                    </div>
+                    <button class="pr-btn small ghost add-item" onclick={handleShowItem} disabled={busy}>Add item</button>
+                </div>
+                <template lwc:if={showAddItem}>
+                    <div class="form">
+                        <div class="grid">
+                            <div class="fld">
+                                <label class="lbl" for="ty">Type</label>
+                                <select id="ty" class="in" data-field="type" onchange={handleItemField}>
+                                    <option value="">Choose one</option>
+                                    <template for:each={typeOptions} for:item="t"><option key={t} value={t}>{t}</option></template>
+                                </select>
+                            </div>
+                            <div class="fld">
+                                <label class="lbl" for="ti">Title</label>
+                                <input id="ti" class="in" type="text" maxlength="150" data-field="title" value={newItem.title} oninput={handleItemField}>
+                            </div>
+                            <div class="fld">
+                                <label class="lbl" for="og">{organizationLabel}</label>
+                                <input id="og" class="in" type="text" maxlength="150" data-field="organization" value={newItem.organization} oninput={handleItemField}>
+                            </div>
+                            <div class="fld">
+                                <label class="lbl" for="ur">Link (optional)</label>
+                                <input id="ur" class="in" type="text" maxlength="255" placeholder="https://…" data-field="url" value={newItem.url} oninput={handleItemField}>
+                            </div>
+                            <div class="fld">
+                                <label class="lbl" for="sd">Start date (optional)</label>
+                                <input id="sd" class="in" type="date" data-field="startDate" value={newItem.startDate} onchange={handleItemField}>
+                            </div>
+                            <div class="fld">
+                                <label class="lbl" for="ed">End date (optional)</label>
+                                <input id="ed" class="in" type="date" data-field="endDate" value={newItem.endDate} onchange={handleItemField}>
+                            </div>
+                            <div class="fld wide">
+                                <label class="lbl" for="de">What did you do? (optional)</label>
+                                <input id="de" class="in" type="text" maxlength="1000" data-field="description" value={newItem.description} oninput={handleItemField}>
+                            </div>
+                        </div>
+                        <div class="actions end">
+                            <button class="pr-btn small ghost" onclick={handleCancelItem}>Cancel</button>
+                            <button class="pr-btn small save-item" onclick={handleAddItem} disabled={addItemDisabled}>Add</button>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:if={itemError}><p class="pr-error gap" role="alert">{itemError}</p></template>
+                <template lwc:if={hasItems}>
+                    <ul class="list">
+                        <template for:each={itemRows} for:item="a">
+                            <li key={a.achievementId} class="item">
+                                <div class="what"><p class="name">{a.title}</p><p class="sub">{a.detail}</p>
+                                    <template lwc:if={a.url}><a href={a.url} target="_blank" rel="noopener noreferrer">Open link</a></template>
+                                    <template lwc:if={a.notes}><p class="why">Your mentor says: {a.notes}</p></template>
+                                </div>
+                                <span class={a.st.pill}>{a.st.label}</span>
+                                <template lwc:if={a.canRemove}><button class="link" data-id={a.achievementId} onclick={handleRemoveItem} disabled={busy}>Remove</button></template>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else><p class="pr-empty">Nothing added yet. Start with your best project.</p></template>
+            </section>
+        </div>
+    </template>
+</template>

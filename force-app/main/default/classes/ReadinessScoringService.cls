@@ -242,7 +242,7 @@ public without sharing class ReadinessScoringService {
         }
 
         Map<Id, Student_Profile__c> students = new Map<Id, Student_Profile__c>([
-            SELECT Id, CGPA__c, GitHub_URL__c, LinkedIn_URL__c, Target_Job_Role__c, Track__c
+            SELECT Id, CGPA__c, CGPA_Status__c, GitHub_URL__c, LinkedIn_URL__c, Target_Job_Role__c, Track__c
             FROM Student_Profile__c WHERE Id IN :studentIds
         ]);
 
@@ -251,6 +251,11 @@ public without sharing class ReadinessScoringService {
         Map<Id, Map<String, Decimal>> achievements = achievementCounts(students.keySet());
 
         for (Student_Profile__c s : students.values()) {
+            // A CGPA the mentor did not accept does not count until the student corrects it.
+            // (Only this copy in memory changes; the record keeps the value.)
+            if (s.CGPA_Status__c == 'Rejected') {
+                s.CGPA__c = null;
+            }
             Result r = new Result();
             r.studentId = s.Id;
 

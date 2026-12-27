@@ -47,6 +47,11 @@
     --slds-c-textarea-color-background: var(--prt-field);
     --slds-c-textarea-color-border: var(--prt-line-strong);
     --slds-c-textarea-text-color: var(--prt-text);
+    /* Focused fields: the same amber border and soft ring as our own inputs. */
+    --slds-c-input-color-border-focus: var(--pr-brand);
+    --slds-c-input-shadow-focus: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    --slds-c-textarea-color-border-focus: var(--pr-brand);
+    --slds-c-textarea-shadow-focus: 0 0 0 3px rgba(217, 119, 6, 0.15);
     --pr-radius: 22px;
     --pr-gap: 18px;
     font-family: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;

@@ -68,12 +68,16 @@ export default class StudentActionPlan extends LightningElement {
             isDone: item.status === 'Completed',
             canStart: item.status === 'Pending',
             rowClass: 'task' + (item.status === 'Completed' ? ' done' : ''),
-            statusLabel: item.status === 'Completed' ? 'Done' : item.status === 'In Progress' ? 'In progress' : 'To do',
-            statusClass: 'pr-pill ' + (item.status === 'Completed' ? 'lime' : item.status === 'In Progress' ? 'sky' : ''),
+            statusLabel: item.status === 'Completed' ? 'Done' : this.isOverdue(item) ? 'Overdue' : item.status === 'In Progress' ? 'In progress' : 'To do',
+            statusClass: 'pr-pill ' + (item.status === 'Completed' ? 'lime' : this.isOverdue(item) ? 'orange' : item.status === 'In Progress' ? 'sky' : ''),
             meta: [item.area, item.week ? `Week ${item.week}` : null, item.resourceType, item.minutes ? `${item.minutes} min` : null,
                 item.dueDate ? 'Due ' + new Date(item.dueDate + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null]
                 .filter(Boolean).join(' · ')
         }));
+    }
+
+    isOverdue(item) {
+        return item.status !== 'Completed' && Boolean(item.dueDate) && new Date(item.dueDate + 'T23:59:59') < new Date();
     }
 
     get visibleItems() {

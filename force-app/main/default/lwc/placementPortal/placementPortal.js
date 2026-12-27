@@ -16,13 +16,15 @@ const MENUS = {
         { page: 'tests', label: 'Tests', icon: 'utility:edit_form' },
         { page: 'actions', label: 'Action plan', icon: 'utility:task' },
         { page: 'plan', label: 'Career plan', icon: 'utility:trending' },
-        { page: 'resume', label: 'Resume', icon: 'utility:file' }
+        { page: 'resume', label: 'Resume', icon: 'utility:file' },
+        { page: 'profile', label: 'My profile', icon: 'utility:user' }
     ],
     // Foundation track: no readiness score yet, so no action plan or career plan.
     foundation: [
         { page: 'home', label: 'Dashboard', icon: 'utility:apps' },
         { page: 'tests', label: 'Tests', icon: 'utility:edit_form' },
-        { page: 'resume', label: 'Resume', icon: 'utility:file' }
+        { page: 'resume', label: 'Resume', icon: 'utility:file' },
+        { page: 'profile', label: 'My profile', icon: 'utility:user' }
     ],
     mentor: [
         { page: 'm-overview', label: 'Overview', icon: 'utility:apps' },
@@ -327,6 +329,7 @@ export default class PlacementPortal extends LightningElement {
     get isActions() { return this.activePage === 'actions'; }
     get isPlan() { return this.activePage === 'plan'; }
     get isResume() { return this.activePage === 'resume'; }
+    get isProfile() { return this.activePage === 'profile'; }
     get isMentorOverview() { return this.activePage === 'm-overview'; }
     get isMentorVerify() { return this.activePage === 'm-verify'; }
     get isMentorPlans() { return this.activePage === 'm-plans'; }

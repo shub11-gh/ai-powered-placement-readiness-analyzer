@@ -11,15 +11,11 @@
                 </div>
             </div>
 
-            <div class="upload pr-tile teal">
-                <div class="upload-icon"><lightning-icon icon-name="utility:upload" size="small"></lightning-icon></div>
-                <div class="upload-text">
-                    <p class="upload-title">Upload your resume as a PDF</p>
-                    <p class="pr-muted pr-small">Up to 4 MB. Personal details are not stored. Each item counts fully once your mentor verifies it.</p>
+            <template lwc:if={canUpload}>
+                <div class="pr-tile teal">
+                    <c-resume-input student-id={studentId} onstarted={handleStarted}></c-resume-input>
                 </div>
-                <lightning-file-upload accept={acceptedFormats} record-id={studentId}
-                    onuploadfinished={handleUploadFinished} disabled={isProcessing}></lightning-file-upload>
-            </div>
+            </template>
 
             <template lwc:if={isProcessing}>
                 <div class="status pr-tile sky">

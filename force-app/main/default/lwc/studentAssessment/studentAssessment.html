@@ -26,6 +26,7 @@
                         value={selectedAssessmentId} onchange={handleAssessmentChange} class="picker"></lightning-combobox>
                     <button class="pr-btn" onclick={startAssessment} disabled={disableStart}>{startLabel}</button>
                 </div>
+                <template lwc:if={startNote}><p class="pr-muted pr-small">{startNote}</p></template>
             </section>
         </template>
 
@@ -36,7 +37,7 @@
             </section>
         </template>
         <template lwc:if={showQuestions}>
-            <section class="pr-card">
+            <section class="pr-card taking">
                 <div class="pr-card-head">
                     <div>
                         <h2 class="pr-card-title">{selectedAssessmentName}</h2>
@@ -44,11 +45,14 @@
                     </div>
                 </div>
 
+                <template lwc:if={showTimer}>
+                    <div class="timer-row"><span class={timerClass} role="timer" aria-label="Time left">{timeLabel}</span></div>
+                </template>
                 <template for:each={questions} for:item="q">
                     <div key={q.questionId} class="question">
                         <div class="q-head">
-                            <p class="q-text">{q.questionOrder}. {q.questionText}</p>
-                            <span class="pr-pill teal">{q.marks} marks</span>
+                            <p class="q-text">{q.number}. {q.questionText}</p>
+                            <span class="pr-pill teal">{q.marksLabel}</span>
                         </div>
                         <lightning-radio-group name={q.questionId} label="Your answer" variant="label-hidden"
                             options={q.options} value={q.selectedAnswer} type="radio"
@@ -63,9 +67,15 @@
                         <p>{resultMessage}</p>
                     </div>
                 </template>
-                <template lwc:else>
+                <template lwc:if={showSubmit}>
                     <div class="actions">
+                        <template lwc:if={confirmText}><p class="confirm" role="status">{confirmText}</p></template>
                         <button class="pr-btn" onclick={submitAssessment} disabled={disableSubmit}>{submitLabel}</button>
+                    </div>
+                </template>
+                <template lwc:if={showBack}>
+                    <div class="actions">
+                        <button class="pr-btn" onclick={handleAnotherTest}>Take another test</button>
                     </div>
                 </template>
             </section>

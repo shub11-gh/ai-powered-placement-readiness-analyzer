@@ -90,6 +90,21 @@ private class ActionPlanServiceTest {
     }
 
     @IsTest
+    static void refreshingDoesNotHideOverdueTasks() {
+        ActionPlanService.Plan plan = ActionPlanService.getPlan(null);
+        Id late = plan.items[0].itemId;
+        Date wasDue = Date.today().addDays(-3);
+        update new Action_Item__c(Id = late, Due_Date__c = wasDue);
+
+        plan = ActionPlanService.refreshPlan(null);
+
+        Assert.areEqual(8, plan.total, 'The overdue task still takes one of the eight places');
+        Action_Item__c kept = [SELECT Due_Date__c, Status__c FROM Action_Item__c WHERE Id = :late];
+        Assert.areEqual(wasDue, kept.Due_Date__c);
+        Assert.areEqual('Pending', kept.Status__c);
+    }
+
+    @IsTest
     static void inProgressCanBeSetAndUnknownStatusIsRejected() {
         ActionPlanService.Plan plan = ActionPlanService.getPlan(null);
         plan = ActionPlanService.updateStatus(plan.items[1].itemId, ActionPlanService.STATUS_IN_PROGRESS);

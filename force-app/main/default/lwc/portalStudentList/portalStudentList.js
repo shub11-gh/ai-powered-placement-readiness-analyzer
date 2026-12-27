@@ -5,6 +5,8 @@ import listStudents from '@salesforce/apex/PortalController.listStudents';
 const BAND_PILLS = { Ready: 'lime', 'Almost Ready': 'sky', Developing: 'orange', 'At Risk': 'orange', Foundation: 'teal' };
 const BANDS = ['All', 'At Risk', 'Developing', 'Almost Ready', 'Ready', 'Provisional', 'Not Assessed', 'Foundation'];
 
+const backlogText = (n) => (n > 0 ? `${n} active ${Number(n) === 1 ? 'backlog' : 'backlogs'}` : '');
+
 export default class PortalStudentList extends LightningElement {
     // all (coordinator) | mentees (mentor). The server enforces this too.
     @api scope = 'mentees';
@@ -69,6 +71,7 @@ export default class PortalStudentList extends LightningElement {
                 scoreLabel: s.score === null || s.score === undefined ? '--' : Math.round(s.score),
                 ringStyle: `--p:${Number(s.score || 0)}`,
                 bandClass: 'pr-pill band ' + (BAND_PILLS[s.band] || ''),
+                backlogLabel: backlogText(s.backlogs),
                 mentorLabel: s.mentorName || 'No Mentor Assigned'
             }));
     }

@@ -18,7 +18,7 @@
                 <template lwc:if={isWelcome}>
                     <h1>Welcome, {setup.firstName}</h1>
                     <p class="lead">Before you start, a few minutes of setup. Your answers help us guide you in the right direction and prepare you for placements.</p>
-                    <div class="note"><b>What we use and why.</b> Your academic details, test results and skills are used to calculate your readiness. If you upload a resume, AI reads it to list your skills; your name and contact details are not sent to the AI. Your mentor and placement coordinator can see your progress. You can ask the coordinator to delete your data at any time.</div>
+                    <div class="note"><b>What we use and why.</b> Your academic details, test results and skills are used to calculate your readiness. If you add a resume, the file stays on your device. Your name, USN, email, phone, links and address lines are removed from its text, and you check what is left before the AI reads it to list your skills. Your mentor and placement coordinator can see your progress. You can ask the coordinator to delete your data at any time.</div>
                     <label class="agree">
                         <input type="checkbox" checked={consent} onchange={handleConsent}>
                         <span>I understand and agree to this use of my data.</span>
@@ -152,10 +152,7 @@
                     </template>
                     <template lwc:if={showUpload}>
                         <div class="upl dashed">
-                            <span class="ic orange small"><lightning-icon icon-name="utility:upload" size="x-small"></lightning-icon></span>
-                            <div class="grow"><b>{uploadTitle}</b><p class="hint">Up to 4 MB.</p></div>
-                            <lightning-file-upload accept={acceptedFormats}
-                                record-id={setup.studentId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                            <c-resume-input class="grow" student-id={setup.studentId} heading={uploadTitle} onstarted={handleResumeStarted}></c-resume-input>
                         </div>
                     </template>
 
