@@ -65,6 +65,10 @@
                 <p class="pr-info">Your score is provisional: only {dashboard.readinessCoverage}% of the areas for {roleName} have evidence yet. Take more tests to firm it up.</p>
             </template>
 
+            <template lwc:if={hasWeakAreas}>
+                <p class="pr-info">Your overall score is {dashboard.readinessStatus}, but these areas are still below 65: {weakAreaText}. Work on them before your interviews.</p>
+            </template>
+
             <c-foundations-panel mode="check"></c-foundations-panel>
 
             <section class="pr-grid-2">

@@ -9,7 +9,8 @@
  *  2. Readiness = sum(weight x score) / sum(weight) over the dimensions that have
  *     evidence, with the weights of the student's target role (Readiness_Role_Profile__mdt).
  *     Coverage = share of the role weight that has evidence.
- *  3. Band from Readiness_Band__mdt. Gaps = dimensions below the role's required level,
+ *  3. Band from Readiness_Band__mdt. Ready and Almost Ready need evidence for at least
+ *     MIN_COVERAGE of the role; below that the band is Provisional. Gaps = dimensions below the role's required level,
  *     ranked by weight x shortfall.
  *
  * Every calculation is stored as a Readiness_Assessment__c snapshot with its inputs
@@ -20,10 +21,15 @@
  */
 public without sharing class ReadinessScoringService {
 
-    public static final String SCORING_VERSION = 'rules-v2.0';
+    public static final String SCORING_VERSION = 'rules-v2.1';
     public static final String BAND_NOT_ASSESSED = 'Not Assessed';
     // Students on the Foundation track (placements two or more years away) get no score or band.
     public static final String BAND_FOUNDATION = 'Foundation';
+    // A good score that rests on too little evidence. Low scores keep their band, so a
+    // student who needs help is still flagged and their mentor is still alerted.
+    public static final String BAND_PROVISIONAL = 'Provisional';
+    public static final Decimal MIN_COVERAGE = 50;
+    private static final Set<String> BANDS_NEEDING_COVERAGE = new Set<String>{ 'Ready', 'Almost Ready' };
 
     public static final List<String> DIMENSIONS = new List<String>{
         'coding', 'sql', 'aptitude', 'corecs', 'communication', 'profile'
@@ -127,6 +133,14 @@ public without sharing class ReadinessScoringService {
             }
         }
         return cachedBands.isEmpty() ? null : cachedBands[cachedBands.size() - 1].MasterLabel;
+    }
+
+    /** Band for a score, held back as Provisional when a good score covers too little of the role. */
+    @TestVisible
+    private static String bandFor(Decimal score, Decimal coverage) {
+        String band = bandFor(score);
+        return BANDS_NEEDING_COVERAGE.contains(band) && (coverage == null || coverage < MIN_COVERAGE)
+            ? BAND_PROVISIONAL : band;
     }
 
     // ------------------------------------------------------------------ result types
@@ -319,7 +333,7 @@ public without sharing class ReadinessScoringService {
         r.role = chosen.name;
         r.score = picked.readiness;
         r.coverage = picked.coverage;
-        r.band = bandFor(r.score);
+        r.band = bandFor(r.score, r.coverage);
         r.gaps = gapsFor(chosen, r.dimensions);
     }
 

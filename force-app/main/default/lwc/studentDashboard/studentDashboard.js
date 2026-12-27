@@ -3,6 +3,8 @@ import { peek, remember } from 'c/dataCache';
 import getDashboard from '@salesforce/apex/StudentDashboardController.getDashboard';
 
 const BAND_PILLS = { Ready: 'lime', 'Almost Ready': 'sky', Developing: 'orange', 'At Risk': 'orange' };
+// The level every basic should reach, the same as the Basics check.
+const BASICS_TARGET = 65;
 const TILE_COLOURS = ['orange', 'violet', 'pink', 'teal'];
 // Older score snapshots are lighter teal, the latest is full teal.
 const TREND_SHADES = ['#e6e7ea', '#d5f5ef', '#b8efe6', '#8ee8da', '#5eead4', '#2dd4bf', '#14b8a6'];
@@ -72,6 +74,23 @@ export default class StudentDashboard extends LightningElement {
     get isProvisional() {
         const c = this.dashboard?.readinessCoverage;
         return c !== null && c !== undefined && c < 50;
+    }
+
+    // A high average can hide one weak basic, so name it beside the band.
+    get weakAreas() {
+        if (!['Ready', 'Almost Ready'].includes(this.dashboard?.readinessStatus)) {
+            return [];
+        }
+        return (this.dashboard?.dimensions || [])
+            .filter((d) => d.assessed && d.code !== 'profile' && Number(d.score) < BASICS_TARGET);
+    }
+
+    get hasWeakAreas() {
+        return this.weakAreas.length > 0;
+    }
+
+    get weakAreaText() {
+        return this.weakAreas.map((d) => `${d.label} (${d.score})`).join(', ');
     }
 
     // ---- other numbers

@@ -4,12 +4,13 @@ import { LightningElement } from 'lwc';
 import getDashboard from
     '@salesforce/apex/CoordinatorDashboardController.getDashboard';
 
-const BANDS = ['Ready', 'Almost Ready', 'Developing', 'At Risk', 'Not Assessed', 'Foundation'];
+const BANDS = ['Ready', 'Almost Ready', 'Developing', 'At Risk', 'Provisional', 'Not Assessed', 'Foundation'];
 const BAND_CLASSES = {
     Ready: 'ready',
     'Almost Ready': 'almost',
     Developing: 'developing',
     'At Risk': 'improvement',
+    Provisional: 'provisional',
     'Not Assessed': 'neutral',
     Foundation: 'foundation'
 };
@@ -61,7 +62,9 @@ export default class CoordinatorDashboard extends LightningElement {
     // Notes under the four cards, from the same counts the band chart uses.
     get notAssessedNote() {
         const n = this.dashboard?.notAssessedStudents || 0;
-        return n ? `${n} not assessed yet.` : 'Everyone has a score.';
+        const p = this.dashboard?.bandCounts?.Provisional || 0;
+        const notes = [n ? `${n} not assessed` : '', p ? `${p} provisional` : ''].filter(Boolean);
+        return notes.length ? `${notes.join(', ')}.` : 'Everyone has a score.';
     }
 
     get atRiskNote() {

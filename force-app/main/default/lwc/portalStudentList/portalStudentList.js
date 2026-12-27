@@ -3,7 +3,7 @@ import { peek, remember } from 'c/dataCache';
 import listStudents from '@salesforce/apex/PortalController.listStudents';
 
 const BAND_PILLS = { Ready: 'lime', 'Almost Ready': 'sky', Developing: 'orange', 'At Risk': 'orange', Foundation: 'teal' };
-const BANDS = ['All', 'At Risk', 'Developing', 'Almost Ready', 'Ready', 'Not Assessed', 'Foundation'];
+const BANDS = ['All', 'At Risk', 'Developing', 'Almost Ready', 'Ready', 'Provisional', 'Not Assessed', 'Foundation'];
 
 export default class PortalStudentList extends LightningElement {
     // all (coordinator) | mentees (mentor). The server enforces this too.

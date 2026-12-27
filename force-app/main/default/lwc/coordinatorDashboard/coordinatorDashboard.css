@@ -18,6 +18,7 @@
 .band-segment.almost { background: var(--pr-teal-mid); color: var(--pr-teal-ink); }
 .band-segment.developing { background: #fdba74; color: #7c2d12; }
 .band-segment.improvement { background: var(--pr-orange); color: #fff; }
+.band-segment.provisional { background: #ddd6fe; color: #4c1d95; }
 .band-segment.neutral { background: #d4d6db; color: #44474d; }
 .band-segment.foundation { background: var(--pr-sky); color: var(--pr-sky-ink); }
 .band-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--pr-muted); }

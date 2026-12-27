@@ -1,58 +1,88 @@
-# Salesforce DX Project
+# PlaceReady: AI-Powered Student Placement Readiness Analyzer
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+PlaceReady measures how ready a student is for a chosen job role, shows the gaps, and turns them into a plan. It runs on Salesforce and is used by students, mentors and placement coordinators.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+Final-year B.Tech CSE project, REVA University, Center for SPEC driven Software (problem statement PS_315), supported by KSCST. Guide: Prof. Nikhil S Tengli.
 
-## Prerequisites
+## What it does
 
-Before you start, make sure you have:
+| Role | Main features |
+|---|---|
+| Student | Online tests, readiness score, skill gaps, resume upload, 4-week action plan, AI career plan |
+| Mentor | Verifies skills and achievements, reviews AI plans, sees assigned students by risk |
+| Coordinator | Readiness bands, weak areas by branch, student list with filters, CSV and print export |
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+## How the readiness score works
 
-## Project Structure
+1. Six areas are scored out of 100: coding, SQL, aptitude, core CS, communication and profile strength.
+2. The first five use the latest test marks (70%) and mentor-verified skills (30%). If only one exists, it is used alone.
+3. The areas are combined using the weights of the student's target role. Areas without evidence are left out, not counted as zero.
 
-Your DX project follows this structure:
+| Score | Band |
+|---|---|
+| 80 and above | Ready |
+| 65 to 79 | Almost Ready |
+| 45 to 64 | Developing |
+| Below 45 | At Risk |
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+- **Provisional** replaces Ready or Almost Ready when less than 50% of the role has been assessed.
+- **Not Assessed** means there is no evidence yet.
+- **Foundation** is for early-year students, who get no score or band.
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+Role weights and band limits are custom metadata, so they can be changed without code. The AI never sets or changes a score.
 
-## Get Started
+## Technology
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+- Apex, SOQL, triggers and queued jobs
+- Lightning Web Components on an Experience Cloud site
+- Google Gemini API, called through a Named Credential
 
-## Common Salesforce CLI Commands
+## Setup
 
-Here are common CLI commands that you'll use the most:
+You need the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) and a Salesforce org with Digital Experiences enabled.
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+1. Log in and deploy:
 
-## Use Agentforce Vibes to Build Lightning Apps
+   ```
+   sf org login web --alias PlacementOrg
+   sf project deploy start --source-dir force-app --target-org PlacementOrg
+   ```
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+2. In Setup, open the `Gemini_External_Credential` external credential and add your own Gemini API key. The key is not stored in this repository.
+3. Assign the permission sets `Placement_Student`, `Placement_Mentor` and `Placement_Coordinator`. Give each login only one role.
+4. Load the learning resources, tests and demo students:
 
-## Additional Resources
+   ```
+   sf apex run --file scripts/apex/seedLearningResources.apex --target-org PlacementOrg
+   sf apex run --file scripts/apex/seedFoundationTests-1.apex --target-org PlacementOrg
+   sf apex run --file scripts/apex/seedFoundationTests-2.apex --target-org PlacementOrg
+   sf apex run --file scripts/apex/seedDemoStudents.apex --target-org PlacementOrg
+   ```
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+5. Publish the PlaceReady site from Setup > Digital Experiences.
 
+## Tests
+
+```
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 30 --target-org PlacementOrg
+```
+
+The last full run, on 27 December 2026, passed all 123 tests with 93% code coverage. Salesforce's summary shows 133 because it also counts the 10 test setup methods.
+
+## Project structure
+
+| Folder | Contents |
+|---|---|
+| `force-app/main/default/classes` | Apex services, controllers and tests |
+| `force-app/main/default/lwc` | Portal pages and components |
+| `force-app/main/default/objects` | Data model |
+| `force-app/main/default/customMetadata` | Role weights and band limits |
+| `scripts/apex` | Setup and demo data scripts |
+
+## Data and privacy
+
+The demo students are synthetic. The AI plan prompt leaves out the student's name and USN. Resume reading currently sends the whole PDF to the AI service, so use demo resumes only until contact details are removed first.
+
+## Planned next
+
+Consent withdrawal and data deletion, contact-detail removal before resume reading, timed tests with random questions, bulk student import, and a pilot study with consenting students.

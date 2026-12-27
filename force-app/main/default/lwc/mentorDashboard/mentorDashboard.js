@@ -8,7 +8,7 @@ import verifyAchievement from '@salesforce/apex/MentorController.verifyAchieveme
 import reviewPlan from '@salesforce/apex/MentorController.reviewPlan';
 
 const BAND_PILLS = { Ready: 'lime', 'Almost Ready': 'sky', Developing: 'orange', 'At Risk': 'orange', Foundation: 'teal' };
-const BAND_FILTERS = ['All', 'At Risk', 'Developing', 'Almost Ready', 'Ready', 'Not Assessed', 'Foundation'];
+const BAND_FILTERS = ['All', 'At Risk', 'Developing', 'Almost Ready', 'Ready', 'Provisional', 'Not Assessed', 'Foundation'];
 const TILE_COLOURS = ['orange', 'violet', 'pink', 'teal', 'sky'];
 
 export default class MentorDashboard extends NavigationMixin(LightningElement) {

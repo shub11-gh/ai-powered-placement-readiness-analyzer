@@ -158,6 +158,36 @@ private class ReadinessScoringServiceTest {
     }
 
     @IsTest
+    static void goodScoreOnThinEvidenceIsProvisional() {
+        Assert.areEqual('Provisional', ReadinessScoringService.bandFor(90, 49));
+        Assert.areEqual('Provisional', ReadinessScoringService.bandFor(70, 30));
+        Assert.areEqual('Ready', ReadinessScoringService.bandFor(90, 50), '50% is enough');
+        Assert.areEqual('Developing', ReadinessScoringService.bandFor(50, 20));
+        Assert.areEqual('At Risk', ReadinessScoringService.bandFor(20, 15), 'Low scores are still flagged');
+        Assert.areEqual(ReadinessScoringService.BAND_NOT_ASSESSED, ReadinessScoringService.bandFor(null, 0));
+    }
+
+    @IsTest
+    static void oneStrongTestDoesNotMakeAStudentReady() {
+        Student_Profile__c s = new Student_Profile__c(Name = 'One Test', USN__c = 'R23TEST003',
+            Email__c = 'one.test@example.com', Target_Job_Role__c = 'Software Developer',
+            Profile_Status__c = 'Incomplete');
+        insert s;
+        Id codingTest = [SELECT Id FROM Assessment__c WHERE Name = 'Java Basics' LIMIT 1].Id;
+
+        Test.startTest();
+        insert new Assessment_Result__c(Student_Profile__c = s.Id, Assessment__c = codingTest,
+            Marks_Obtained__c = 10, Attempt_Date__c = Date.today());
+        Test.stopTest();
+
+        s = [SELECT Readiness_Score__c, Readiness_Band__c, Readiness_Coverage__c
+             FROM Student_Profile__c WHERE Id = :s.Id];
+        Assert.areEqual(100, s.Readiness_Score__c);
+        Assert.areEqual(30, s.Readiness_Coverage__c);
+        Assert.areEqual(ReadinessScoringService.BAND_PROVISIONAL, s.Readiness_Band__c);
+    }
+
+    @IsTest
     static void allFiveRolesAreConfigured() {
         Map<String, ReadinessScoringService.RoleProfile> roles = ReadinessScoringService.getRoles();
         Assert.areEqual(5, roles.size());

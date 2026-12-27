@@ -51,7 +51,8 @@ public with sharing class CoordinatorDashboardController {
         result.averageReadiness = 0;
         result.bandCounts = new Map<String, Integer>{
             'Ready' => 0, 'Almost Ready' => 0, 'Developing' => 0,
-            'At Risk' => 0, ReadinessScoringService.BAND_NOT_ASSESSED => 0,
+            'At Risk' => 0, ReadinessScoringService.BAND_PROVISIONAL => 0,
+            ReadinessScoringService.BAND_NOT_ASSESSED => 0,
             ReadinessScoringService.BAND_FOUNDATION => 0
         };
 
@@ -100,7 +101,8 @@ public with sharing class CoordinatorDashboardController {
             scored++;
             if (ON_TRACK.contains(row.readinessStatus)) {
                 result.readyStudents++;
-            } else {
+            } else if (row.readinessStatus != ReadinessScoringService.BAND_PROVISIONAL) {
+                // Provisional students count in neither card until more areas are assessed.
                 result.improvementStudents++;
             }
         }

@@ -111,6 +111,23 @@ private class PlacementControllersTest {
     }
 
     @IsTest
+    static void provisionalStudentsAreNeitherOnTrackNorNeedingSupport() {
+        Student_Profile__c s = new Student_Profile__c(Name = 'Thin Evidence', USN__c = 'R23DASH003',
+            Email__c = 'thin@example.com', Profile_Status__c = 'Incomplete',
+            Target_Job_Role__c = 'Software Developer');
+        insert s;
+        insert new Assessment_Result__c(Student_Profile__c = s.Id,
+            Assessment__c = [SELECT Id FROM Assessment__c WHERE Name = 'Java Basics' LIMIT 1].Id,
+            Marks_Obtained__c = 10, Attempt_Date__c = Date.today());
+
+        CoordinatorDashboardController.DashboardData d = CoordinatorDashboardController.getDashboardData();
+
+        Assert.areEqual(2, d.totalStudents);
+        Assert.areEqual(1, d.bandCounts.get(ReadinessScoringService.BAND_PROVISIONAL));
+        Assert.areEqual(1, d.readyStudents + d.improvementStudents, 'Only the fully banded student');
+    }
+
+    @IsTest
     static void skillGapAnalysisGeneratesAiPlanInBackground() {
         Test.setMock(HttpCalloutMock.class, new GeminiMock(200));
 
